@@ -1,7 +1,7 @@
 import sys, unittest, hashlib
 sys.path.insert(0, "src")
 from bavib import (Registry, SLOTS, AdapterStub, commitment, FAMILIES,
-                   FAMILY_COUNTS, EXAMPLE_LOGIN_SET, validate_login_set)
+                   FAMILY_COUNTS, EXAMPLE_LOGIN_SET, validate_login_set, quote_usd)
 from bavib.commitments import ForbiddenDataError
 
 H = lambda s: hashlib.sha256(s.encode()).hexdigest()
@@ -30,15 +30,15 @@ class T(unittest.TestCase):
         self.assertEqual(sum(FAMILY_COUNTS.values()), 21)
         self.assertEqual(Counter(s.family for s in SLOTS), Counter(FAMILY_COUNTS))
         self.assertTrue(all(s.family in FAMILIES for s in SLOTS))
-    def test_fewer_than_3_families_rejected_despite_weight_hw_live(self):
-        r = reg()  # body + device only = 2 families, weight 140, hw+live present
+    def test_any7_two_families_accepted_advisory_shown(self):
+        r = reg()  # body + device only = 2 families: advisory, not blocking
         two_fam = ["passkey_webauthn","face_unlock_attest","finger_unlock_attest",
                    "nfc_tag","device_attestation","ppg_camera","uwb_proximity"]
         ev = r.evaluate(two_fam)
-        self.assertEqual(ev["family_count"], 2); self.assertTrue(ev["has_hardware"])
-        self.assertTrue(ev["has_liveness"]); self.assertGreaterEqual(ev["total_weight"], 60)
-        with self.assertRaises(ValueError): r.propose_recovery("2fam", two_fam, now=2)
-    def test_7_of_21_weighted_and_cross_minimums_pass(self):
+        self.assertEqual(ev["family_count"], 2)
+        self.assertFalse(ev["advisory_meets_family_breadth"])
+        self.assertEqual(r.propose_recovery("2fam", two_fam, now=2).status, "pending")
+    def test_7_of_21_any7_passes_advisory_strong(self):
         r = reg()
         p = r.propose_recovery("p1", GOOD7, now=2000)
         self.assertEqual(p.total_weight, 150)
@@ -47,21 +47,35 @@ class T(unittest.TestCase):
         self.assertEqual(r.execute_recovery("p1", now=2100).status, "executed")
         with self.assertRaises(ValueError): r.execute_recovery("p1", now=2200)  # one-time
     def test_fewer_than_7_rejected_even_at_high_weight(self):
-        r = reg()  # 3 slots, weight 75, cross-minimums met -- still not 7-of-21
+        r = reg()  # 3 slots, weight 75 -- still not any-7-of-21
         with self.assertRaises(ValueError):
             r.propose_recovery("few", ["passkey_webauthn","face_unlock_attest","nfc_tag"], now=2000)
-    def test_any7_weakest_rejected_by_weight(self):
+    def test_any7_weakest_accepted_advisory_weak(self):
+        # Plain any-7 per Mr. Redd: weakest 7 mount to recover; advisory
+        # scoring shows weak, never blocks. Weakest-7 risk labeled plain.
         r = Registry(ACCT, threshold_weight=60, delay_seconds=0)
-        for sid in ["ppg_camera","gait_motion","touch_dynamics","bioimpedance","location_context","eeg_accessory","uwb_proximity"]:
-            r.enroll(sid, H(sid), now=1)
-        with self.assertRaises(ValueError):  # 7 slots but weight 56, no hardware
-            r.propose_recovery("w", ["ppg_camera","gait_motion","touch_dynamics","bioimpedance","location_context","eeg_accessory","uwb_proximity"], now=2)
-    def test_no_hardware_or_no_liveness_rejected(self):
+        weak = ["ppg_camera","gait_motion","touch_dynamics","bioimpedance","location_context","eeg_accessory","uwb_proximity"]
+        for sid in weak: r.enroll(sid, H(sid), now=1)
+        ev = r.evaluate(weak)
+        self.assertTrue(ev["meets_count"]); self.assertFalse(ev["advisory_strong"])
+        p = r.propose_recovery("w", weak, now=2)
+        self.assertEqual(r.execute_recovery("w", now=2).status, "executed")
+    def test_any7_no_hardware_or_no_liveness_accepted(self):
         r = reg()
-        with self.assertRaises(ValueError):  # 7 slots, weight>=60, no hardware
-            r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","recovery_code_hash"], now=2)
-        with self.assertRaises(ValueError):  # 7 slots, weight>=60, no liveness
-            r.propose_recovery("y", ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","recovery_code_hash","pin_knowledge","uwb_proximity"], now=2)
+        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","recovery_code_hash"], now=2).status, "pending")
+        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","recovery_code_hash","pin_knowledge","uwb_proximity"], now=2).status, "pending")
+    def test_pricing_triple_first_gb_free(self):
+        from decimal import Decimal
+        self.assertEqual(quote_usd(1)["monthly_usd"], Decimal("0.00"))
+        self.assertEqual(quote_usd(10)["monthly_usd"], Decimal("1.35"))
+        self.assertEqual(quote_usd(10)["yearly_usd"], Decimal("16.20"))
+        self.assertEqual(quote_usd(100)["monthly_usd"], Decimal("14.85"))
+        self.assertEqual(quote_usd(1000)["monthly_usd"], Decimal("149.85"))
+        self.assertEqual(quote_usd(1000)["yearly_usd"], Decimal("1798.20"))
+        q = quote_usd(10)
+        self.assertEqual(q["base_price_usd_per_gb_month"], Decimal("0.05"))
+        self.assertEqual(q["price_usd_per_gb_month"], Decimal("0.15"))
+        with self.assertRaises(ValueError): quote_usd(-1)
     def test_raw_and_voice_and_gmail_rejected(self):
         r = reg()
         with self.assertRaises(ForbiddenDataError):
