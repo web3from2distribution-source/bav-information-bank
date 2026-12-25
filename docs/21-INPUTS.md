@@ -2,11 +2,20 @@
 
 Roster unproven, extensible/configurable. Voice/speech do not count.
 On-chain = commitment/attestation hash only, never raw biometric/template/signal.
-21 options from 4 families of data types (Mr. Redd ruling), 7-of-21
-recovery (overwrites 6+6 / 7-of-12): >=7 distinct of 21 AND weighted
-threshold 60 AND cross-minimums hardware + liveness + >=3 of 4 families,
-delay+notice, cancellable, revocation. Plain any-7 rejected: weakest-7
-(weight 51) fails weight/cross-minimums — weakest-7 risk labeled, not hidden.
+
+**Login vs recovery (Mr. Redd, word for word):** "so 4 things to login, 1
+from each data family. But the 21 variables arent for the login or the
+security factors. they are for the possibility of recovery." And: "the 4
+things for the login will be chosen from the 21 vars".
+
+- **LOGIN = 4 things chosen by the user from the 21 vars, exactly 1 per
+  family, all 4 required, no substitutes.** Example: face (Body) +
+  passkey (Device) + PIN (Knowledge) + touch dynamics (Context).
+- **RECOVERY = 7-of-21 possibility only** (overwrites 6+6 / 7-of-12):
+  >=7 distinct of 21 AND weighted threshold 60 AND cross-minimums
+  hardware + liveness + >=3 of 4 families, delay+notice, cancellable,
+  revocation. Plain any-7 rejected: weakest-7 (weight 51) fails
+  weight/cross-minimums — weakest-7 risk labeled, not hidden.
 
 ## The 4 families (21 options, counts sum to 21)
 
