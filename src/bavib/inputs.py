@@ -114,10 +114,19 @@ def validate_login_set(slot_ids) -> dict:
 
 class AdapterStub:
     """Phone-first adapter interface. Real adapter: sense on-device, match
-    locally, return ONLY an attestation hash. Raw data never returns."""
+    locally, return ONLY an attestation hash bound to a fresh challenge
+    and account. Raw data never returns. Stub token is NOT a real match;
+    production needs signed device attestation, replay window, revocation."""
     def __init__(self, slot_id: str):
         self.slot = validate_slot_id(slot_id)
-    def attest(self, local_match_token: str) -> str:
-        if not local_match_token:
+    def attest(self, challenge_hex: str, account_id_hash: str, local_match_token: str) -> str:
+        import re as _re
+        if not _re.match(r"^[0-9a-f]{64}$", challenge_hex or ""):
+            raise ValueError("fresh 64-hex challenge required (anti-replay)")
+        if not _re.match(r"^[0-9a-f]{64}$", account_id_hash or ""):
+            raise ValueError("account_id_hash must be 64-hex")
+        if not local_match_token or len(local_match_token) < 16:
             raise ValueError("local match required before attestation")
-        return hashlib.sha256(f"BAVIB-ATTEST\x00{self.slot.slot_id}\x00{local_match_token}".encode()).hexdigest()
+        return hashlib.sha256(
+            ("BAVIB-ATTEST\x00"+self.slot.slot_id+"\x00"+account_id_hash+"\x00"+challenge_hex+"\x00"+local_match_token).encode()
+        ).hexdigest()

@@ -12,7 +12,7 @@ Exact claim: designed PQ-safe/recoverable; NOT proven always recoverable
 or impossible to lose. Unaudited. Costs/margins are unknown, not invented.
 """
 from __future__ import annotations
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 BASE_PRICE_USD_PER_GB_MONTH = Decimal("0.05")
 PRICE_MULTIPLIER = Decimal("3")
@@ -21,14 +21,17 @@ FREE_GB = Decimal("1")
 
 def quote_usd(gigabytes) -> dict:
     """Quote storage. First GB free; each additional GB $0.15/month."""
+    if isinstance(gigabytes, bool):
+        raise ValueError("gigabytes must be a number")
     try:
         gb = Decimal(str(gigabytes))
     except (InvalidOperation, ValueError):
         raise ValueError("gigabytes must be a number") from None
-    if not gb.is_finite() or gb < 0:
-        raise ValueError("gigabytes must be finite and >= 0")
+    if not gb.is_finite() or gb < 0 or gb > Decimal("1000000000"):
+        raise ValueError("gigabytes must be finite, >= 0, <= 1e9")
     billable = max(gb - FREE_GB, Decimal("0"))
-    monthly = (billable * PRICE_USD_PER_GB_MONTH).quantize(Decimal("0.01"))
+    exact_monthly = billable * PRICE_USD_PER_GB_MONTH
+    monthly = exact_monthly.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return {
         "gigabytes": gb,
         "free_gb": FREE_GB,
@@ -37,5 +40,6 @@ def quote_usd(gigabytes) -> dict:
         "price_multiplier": PRICE_MULTIPLIER,
         "price_usd_per_gb_month": PRICE_USD_PER_GB_MONTH,
         "monthly_usd": monthly,
-        "yearly_usd": monthly * 12,
+        "yearly_usd": (exact_monthly * 12).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+        "monthly_micro_usd": int((exact_monthly * 1_000_000).to_integral_value(rounding=ROUND_HALF_UP)),
     }

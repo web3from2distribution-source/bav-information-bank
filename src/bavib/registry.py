@@ -48,8 +48,44 @@ class Registry:
     def __post_init__(self):
         if not is_commitment(self.account_id_hash):
             raise ValueError("account_id_hash must be 64-hex hash, never an email/identifier")
-        if self.threshold_weight <= 0 or self.delay_seconds < 0:
-            raise ValueError("invalid threshold/delay")
+        # Rulings are not configurable away: login 3 / any-7-of-21 fixed.
+        if self.min_presented != 7 or self.total_slots != 21:
+            raise ValueError("recovery gate is fixed: any 7 of 21")
+        for name, val, lo, hi in (("threshold_weight", self.threshold_weight, 1, 321),
+                                  ("min_families", self.min_families, 1, 4),
+                                  ("delay_seconds", self.delay_seconds, 0, 30*24*3600),
+                                  ("proposal_ttl_seconds", self.proposal_ttl_seconds, 1, 30*24*3600)):
+            if isinstance(val, bool) or not isinstance(val, int) or not lo <= val <= hi:
+                raise ValueError(f"{name} must be int {lo}..{hi}")
+        if self.proposal_ttl_seconds <= self.delay_seconds:
+            raise ValueError("proposal TTL must exceed delay or recovery can never execute")
+
+    @staticmethod
+    def _now(now):
+        ts = int(time.time()) if now is None else now
+        if isinstance(ts, bool) or not isinstance(ts, int) or ts < 0:
+            raise ValueError("now must be a non-negative int")
+        return ts
+
+    @staticmethod
+    def _presented_list(presented):
+        if isinstance(presented, (str, bytes)) or not isinstance(presented, (list, tuple)):
+            raise ValueError("presented must be a list of slot ids")
+        if not all(isinstance(x, str) for x in presented):
+            raise ValueError("presented slot ids must be strings")
+        return list(presented)
+
+    def _check_proofs(self, presented, proofs):
+        """Model gate: IDs alone never suffice. Each presented slot must
+        present its enrolled commitment. NOTE: a commitment is public, so
+        this is NOT authentication -- production needs per-slot
+        challenge-response signatures/attestations verified server/chain
+        side. This only stops ID-only calls in the prototype model."""
+        if not isinstance(proofs, dict):
+            raise ValueError("proofs required: {slot_id: enrolled commitment}")
+        for sid in presented:
+            if proofs.get(sid) != self.enrollments[sid].commitment:
+                raise ValueError(f"proof mismatch for {sid}: IDs alone do not count")
 
     def _emit(self, event: str, commitment_hash: str, ts: int):
         self.events.append(chain_record(event, self.account_id_hash, commitment_hash, ts))
@@ -62,10 +98,13 @@ class Registry:
             raise ValueError("commitment must be 64-hex hash; raw data rejected")
         if slot_id in self.enrollments and not self.enrollments[slot_id].revoked:
             raise ValueError(f"slot already enrolled: {slot_id} (revoke first; no silent overwrite)")
-        w = slot.default_weight if weight is None else int(weight)
-        if w <= 0 or w > 40:
+        if any(e.commitment == commitment_hash and not e.revoked
+               for e in self.enrollments.values()):
+            raise ValueError("commitment already enrolled for another slot (no reuse)")
+        w = slot.default_weight if weight is None else weight
+        if isinstance(w, bool) or not isinstance(w, int) or w <= 0 or w > 40:
             raise ValueError("weight must be 1..40 (no single slot may dominate)")
-        ts = int(time.time()) if now is None else now
+        ts = self._now(now)
         e = Enrollment(slot_id, slot.family, w, commitment_hash, slot.proof_tier, False, ts, slot.is_hardware, slot.is_liveness)
         self.enrollments[slot_id] = e
         self._emit("enroll", commitment_hash, ts)
@@ -76,7 +115,7 @@ class Registry:
         if e is None or e.revoked:
             raise ValueError(f"cannot revoke unknown/revoked slot: {slot_id}")
         e.revoked = True
-        self._emit("revoke", e.commitment, int(time.time()) if now is None else now)
+        self._emit("revoke", e.commitment, self._now(now))
 
     # --- LOGIN: 3 things, Body+Device+Context, all required, no substitutes ---
     def _require_enrolled_live(self, slot_id: str) -> Enrollment:
@@ -102,18 +141,20 @@ class Registry:
             self._require_enrolled_live(sid)
         self.login_set = chosen
         import hashlib
-        ts = int(time.time()) if now is None else now
+        ts = self._now(now)
         self._emit("login_set_chosen", hashlib.sha256(
             "\x00".join(chosen[f] for f in LOGIN_FAMILY_ORDER).encode()).hexdigest(), ts)
         return dict(chosen)
 
-    def verify_login(self, presented: list[str]) -> dict:
+    def verify_login(self, presented: list[str], proofs: dict | None = None) -> dict:
         """Normal login: exactly the chosen 3, all of them. A substitute
         from the same family, a subset, or recovery variables do NOT log
         in -- those go through recovery. Raises on any mismatch."""
         if not self.login_set:
             raise ValueError("no login set chosen at enrollment")
+        presented = self._presented_list(presented)
         presented_set = validate_login_set(presented)  # exactly 3, Body+Device+Context
+        self._check_proofs(presented, proofs)
         for fam in LOGIN_FAMILY_ORDER:
             if presented_set[fam] != self.login_set[fam]:
                 raise ValueError(f"login mismatch in {fam}: presented thing is "
@@ -124,16 +165,16 @@ class Registry:
                 "presented_count": 3}
 
     def change_login_set(self, current_presented: list[str], new_slot_ids,
-                         now: int | None = None) -> dict:
+                         now: int | None = None, proofs: dict | None = None) -> dict:
         """Rotate the login 3 only after proving the current login 3.
         (After a recovery, re-enrollment chooses a fresh login 3.)"""
-        self.verify_login(current_presented)
+        self.verify_login(current_presented, proofs)
         chosen = validate_login_set(new_slot_ids)
         for sid in chosen.values():
             self._require_enrolled_live(sid)
         self.login_set = chosen
         import hashlib
-        ts = int(time.time()) if now is None else now
+        ts = self._now(now)
         self._emit("login_set_changed", hashlib.sha256(
             "\x00".join(chosen[f] for f in LOGIN_FAMILY_ORDER).encode()).hexdigest(), ts)
         return dict(chosen)
@@ -143,6 +184,7 @@ class Registry:
         """RECOVERY check only (not login): duplicates, unknown, revoked.
         Gate is plain any-7 distinct enrolled/live of 21. Weight, families,
         hardware and liveness are advisory scoring only, never blocking."""
+        presented = self._presented_list(presented)
         if len(set(presented)) != len(presented):
             raise ValueError("duplicate presented slot (duplicate/race guard)")
         total, fams = 0, set(); hw = live = False
@@ -173,15 +215,20 @@ class Registry:
                 "meets_cross_minimums": (hw and live and len(fams) >= self.min_families)}
 
     def propose_recovery(self, proposal_id: str, presented: list[str],
-                         payload: dict | None = None, now: int | None = None) -> Proposal:
+                         payload: dict | None = None, now: int | None = None,
+                         proofs: dict | None = None) -> Proposal:
         assert_no_raw(payload or {})
-        if proposal_id in self.proposals and self.proposals[proposal_id].status == "pending":
-            raise ValueError("pending proposal exists (no overwrite; cancel first)")
+        if not isinstance(proposal_id, str) or not proposal_id.strip():
+            raise ValueError("proposal_id must be a non-empty string")
+        if proposal_id in self.proposals:
+            raise ValueError("proposal_id already used (no reuse, ever)")
+        presented = self._presented_list(presented)
         ev = self.evaluate(presented)
+        self._check_proofs(presented, proofs)
         if not ev["meets_count"]:
             raise ValueError(f"7-of-21 count not met: {ev['presented_count']} distinct slots presented, need {self.min_presented}..{self.total_slots}")
         # Plain any-7: advisory weight/family/hardware/liveness never block.
-        ts = int(time.time()) if now is None else now
+        ts = self._now(now)
         p = Proposal(proposal_id, tuple(presented), ev["total_weight"], ts,
                      ts + self.delay_seconds, ts + self.proposal_ttl_seconds)
         self.proposals[proposal_id] = p
@@ -196,10 +243,10 @@ class Registry:
         p.status = "cancelled"
         import hashlib
         self._emit("recovery_cancelled", hashlib.sha256(proposal_id.encode()).hexdigest(),
-                   int(time.time()) if now is None else now)
+                   self._now(now))
 
     def execute_recovery(self, proposal_id: str, now: int | None = None) -> Proposal:
-        ts = int(time.time()) if now is None else now
+        ts = self._now(now)
         p = self._pending(proposal_id)
         if ts < p.execute_after:
             raise ValueError("delay not elapsed (delay+notice protects against coercion/theft)")
@@ -210,6 +257,11 @@ class Registry:
         if not ev["meets_count"]:
             raise ValueError("presented set no longer satisfies any-7-of-21 count")
         p.status = "executed"
+        for other in self.proposals.values():
+            if other.status == "pending":
+                other.status = "cancelled"  # no second recovery from stale set
+        for sid in p.presented:
+            self.enrollments[sid].revoked = True  # anti-replay: re-enroll fresh
         self.login_set = {}  # recovery resets login: choose a fresh login 3
         import hashlib
         self._emit("recovery_executed", hashlib.sha256(proposal_id.encode()).hexdigest(), ts)

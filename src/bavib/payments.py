@@ -12,6 +12,7 @@ PayPal / Google Pay are later options (GPay rides a processor such as
 Stripe; it is not a processor itself). No credentials are sought here.
 """
 from __future__ import annotations
+from types import MappingProxyType
 
 # Primary rail — verify token/chain on-chain again before any deploy.
 POLYGON_CHAIN_ID = 137
@@ -22,7 +23,7 @@ USDC_DECIMALS = 6  # 1 USDC = 1_000_000 micro units = $1.00 quote unit
 STRIPE_ENV_NAMES = ("STRIPE_SECRET_KEY", "STRIPE_PUBLISHABLE_KEY",
                     "STRIPE_WEBHOOK_SECRET")
 
-PAYMENT_METHODS = (
+PAYMENT_METHODS = tuple(MappingProxyType(m) for m in (
     {"id": "usdc_polygon", "label": "USDC on Polygon", "primary": True,
      "enabled": False,  # opening only: contract unaudited/not deployed
      "status": "primary opening — unaudited, not deployed, no real money"},
@@ -33,7 +34,7 @@ PAYMENT_METHODS = (
      "status": "later option, not integrated"},
     {"id": "gpay", "label": "Google Pay", "primary": False, "enabled": False,
      "status": "later option via processor (e.g. Stripe), not a processor"},
-)
+))
 
 
 class PaymentError(ValueError):
@@ -46,17 +47,17 @@ def validate_usdc_polygon(chain_id: int, token: str, decimals: int) -> None:
     Wrong-chain / wrong-token / bridged-lookalike deposits are the
     classic loss here; fail closed before any future deploy/deposit.
     """
-    if chain_id != POLYGON_CHAIN_ID:
+    if isinstance(chain_id, bool) or not isinstance(chain_id, int) or chain_id != POLYGON_CHAIN_ID:
         raise PaymentError(f"wrong chain {chain_id}, need Polygon 137")
     if not isinstance(token, str) or token.lower() != USDC_POLYGON.lower():
         raise PaymentError("wrong token, need Polygon native USDC")
-    if decimals != USDC_DECIMALS:
+    if isinstance(decimals, bool) or decimals != USDC_DECIMALS:
         raise PaymentError(f"wrong decimals {decimals}, need 6")
 
 
 def stripe_status(env: dict) -> dict:
     """Report Stripe slot state from env NAMES present. Never echoes values."""
-    missing = [n for n in STRIPE_ENV_NAMES if not env.get(n)]
+    missing = [n for n in STRIPE_ENV_NAMES if not str(env.get(n) or "").strip()]
     return {"enabled": False,  # stays disabled until reviewed integration
             "credentials_present": not missing,
             "missing_env_names": missing,
