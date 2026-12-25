@@ -22,11 +22,24 @@ Knowledge recovery only"):
 - **RECOVERY = the 21-variable pool, 7-of-21 possibility of recovery
   only** (all 4 families in the pool, Knowledge included there).
   Pool: Body 8 + Device 7 + Knowledge 2 + Context 4 = 21, each option in
-  exactly one family. Recovery gate: at least 7 distinct of 21 AND
-  weighted threshold ≥60 AND cross-minimums (≥1 hardware, ≥1 liveness,
-  ≥3 of 4 families) + delay/notice — never plain any-7, weakest-7 sets
-  are rejected. Executing recovery clears the login set; a fresh login 3
-  is then chosen.
+  exactly one family. **Recovery gate is plain any-7: any 7 distinct
+  enrolled/live variables of the 21 mount to recover** (Mr. Redd: "any of
+  the 21 can be conclude to mount to 7 varioables in order to recover the
+  account"). Weighted total / family count / hardware / liveness are
+  **advisory scoring shown, never blocking**. Delay+notice/cancellable
+  remain. **Weakest-7 risk plain: the easiest 7 can recover** (weakest 7
+  weigh 51, advisory-weak). Executing recovery clears the login set; a
+  fresh login 3 is then chosen.
+
+## Pricing — triple per GB
+
+Existing space-governor design: first GB free, then $0.05/GB/month.
+**Triple: $0.15/GB/month** above the free first GB, because the design is
+PQ-safe/recoverable. 1 GB $0/mo · 10 GB $1.35/mo ($16.20/yr) ·
+100 GB $14.85/mo ($178.20/yr) · 1,000 GB $149.85/mo ($1,798.20/yr).
+Full table, coverage, and unknowns: [docs/PRICING.md](docs/PRICING.md).
+Designed PQ-safe/recoverable — **NOT proven always recoverable /
+impossible to lose, unaudited. Margins unknown** (no invented costs).
 
 ## Exact claims and limits — read first
 
@@ -36,7 +49,7 @@ Knowledge recovery only"):
   mode to be tested.
 - **Roster unproven.** The actual 21-variable roster is not final. Slots here
   are phone-first prospects with proof tiers labeled; a slot labeled partial
-  or speculative must not carry recovery alone.
+  or speculative counts toward any-7 with low advisory weight — risk plain.
 - **Voice/speech do not count.** Voice/speech inputs are rejected by code.
 - **Commitments only on-chain.** Blockchain-recordable records are hashes,
   commitments, and attestations only — **never raw biometrics, templates,
@@ -44,9 +57,9 @@ Knowledge recovery only"):
 - **Biometric = presence/consent signal, not a secret.** Traits are not
   secrets and cannot rotate. Cross-minimums require at least one hardware
   factor and one liveness-biometric factor among presented inputs.
-- Recovery requires weighted threshold + cross-minimums + delay + notice,
-  and can be cancelled during the delay. Weakest-set and correlation risk
-  are design inputs, not solved claims.
+- Recovery is plain any-7-of-21 + delay + notice, cancellable during the
+  delay; advisory scoring never blocks. Weakest-7 and correlation risk are
+  plain, not solved claims.
 
 ## Layout
 
@@ -54,10 +67,12 @@ Knowledge recovery only"):
 - `src/bavib/inputs.py` — 21-variable pool (4 families), login-set validation, adapters (stubs)
 - `src/bavib/commitments.py` — commitment hashing / chain-record format
 - `contracts/BavibRecoveryRegistry.sol` — on-chain mirror (reference, unaudited, not deployed)
+- `docs/PRICING.md` — $0.15/GB/month triple pricing, table, unknowns
+- `src/bavib/pricing.py` — quote code (first GB free, triple $0.05)
 - `docs/THEORY-LIST.md` — theories ranked by proof tier
 - `docs/21-INPUTS.md` — 21 inputs in 4 families (8+7+2+4), phone-first, on-chain form
 - `docs/21-VARIABLES-DECISION.md` — ranked 21-variable decision, 7-of-21
-  gate overwriting 6+6 / 7-of-12, weakest-7 risk plain;
+  plain any-7 gate overwriting 6+6 / 7-of-12, weakest-7 risk plain;
   decisions D2–D6 flagged for Mr. Redd, roster not final
 - `index.html` — static GitHub Pages site (proprietary notice, exact claims);
   live only once pushed and Pages is enabled on the repo
