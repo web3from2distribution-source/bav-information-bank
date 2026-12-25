@@ -212,5 +212,42 @@ class DebitLedgerTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # non-owner cannot debit
             d.debit_storage("mallory", "alice", 10_000, "inv-3", now=202)
 
+class PaymentOpeningTests(unittest.TestCase):
+    def test_usdc_polygon_primary_exact(self):
+        from bavib.payments import (PAYMENT_METHODS, POLYGON_CHAIN_ID,
+            USDC_POLYGON, USDC_DECIMALS, validate_usdc_polygon)
+        self.assertEqual(POLYGON_CHAIN_ID, 137)
+        self.assertEqual(USDC_POLYGON,
+                         "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359")
+        self.assertEqual(USDC_DECIMALS, 6)
+        validate_usdc_polygon(137, USDC_POLYGON.lower(), 6)  # ok
+        for bad in [(1, USDC_POLYGON, 6), (137, "0x" + "0"*40, 6),
+                    (137, USDC_POLYGON, 18)]:
+            with self.assertRaises(ValueError):
+                validate_usdc_polygon(*bad)
+        primary = [m for m in PAYMENT_METHODS if m["primary"]]
+        self.assertEqual([m["id"] for m in primary], ["usdc_polygon"])
+        self.assertTrue(all(not m["enabled"] for m in PAYMENT_METHODS))
+    def test_stripe_disabled_placeholder_names_only(self):
+        from bavib.payments import stripe_status, start_checkout
+        st = stripe_status({})
+        self.assertFalse(st["enabled"]); self.assertFalse(st["credentials_present"])
+        self.assertEqual(len(st["missing_env_names"]), 3)
+        st = stripe_status({"STRIPE_SECRET_KEY": "x",
+                            "STRIPE_PUBLISHABLE_KEY": "y",
+                            "STRIPE_WEBHOOK_SECRET": "z"})
+        self.assertFalse(st["enabled"])  # still disabled until reviewed
+        self.assertNotIn("x", str(st))   # values never echoed
+        for m in ("usdc_polygon", "stripe", "paypal", "gpay"):
+            with self.assertRaises(ValueError):  # nothing charges today
+                start_checkout(m)
+    def test_duplicate_payment_never_credits_twice(self):
+        from bavib.debit import DebitLedger
+        d = DebitLedger()
+        d.deposit("alice", 5_000_000, payment_id="pay-1")
+        with self.assertRaises(ValueError):
+            d.deposit("alice", 5_000_000, payment_id="pay-1")
+        self.assertEqual(d.prepaid["alice"], 5_000_000)
+
 if __name__ == "__main__":
     unittest.main()
