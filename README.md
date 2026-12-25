@@ -7,26 +7,25 @@ written permission.
 ## What this is
 
 A databank design that is **not Gmail-based**: Gmail/Google is never the
-root of login or recovery. **Login and recovery are separate** (Mr. Redd,
-word for word: "so 4 things to login, 1 from each data family. But the 21
-variables arent for the login or the security factors. they are for the
-possibility of recovery."):
+root of login or recovery. **Three to enter. Seven to recover.**
+**Login and recovery are separate** (Mr. Redd, word for word: "3 to
+enter, 7 to recover out of 21"; "3 to enter: Body + Device + Context,
+Knowledge recovery only"):
 
-- **LOGIN = 4 things, exactly 1 from each family** — Body/biometric,
-  Device/hardware possession, Knowledge/secret,
-  Context/behavior/attestation — **chosen by the user from the 21
-  variables** at enrollment ("the 4 things for the login will be chosen
-  from the 21 vars"), **all 4 required**
-  for normal login, no substitutes. Example (phone-first): face unlock
-  attestation (Body) + passkey/WebAuthn (Device) + PIN (Knowledge) +
-  touch dynamics (Context).
+- **LOGIN = 3 things — 1 Body/biometric + 1 Device/hardware possession +
+  1 Context/behavior/attestation** — **chosen by the user from the 21
+  variables** at enrollment, **all 3 required** for normal login, no
+  substitutes. **Knowledge/secret (offline recovery code, PIN) is
+  recovery-only, never login.** 8×7×4 = 224 possible login sets.
+  Example (phone-first): face unlock attestation (Body) +
+  passkey/WebAuthn (Device) + touch dynamics (Context).
 - **RECOVERY = the 21-variable pool, 7-of-21 possibility of recovery
-  only.** The 21 are not the login and not the everyday security factors.
+  only** (all 4 families in the pool, Knowledge included there).
   Pool: Body 8 + Device 7 + Knowledge 2 + Context 4 = 21, each option in
   exactly one family. Recovery gate: at least 7 distinct of 21 AND
   weighted threshold ≥60 AND cross-minimums (≥1 hardware, ≥1 liveness,
   ≥3 of 4 families) + delay/notice — never plain any-7, weakest-7 sets
-  are rejected. Executing recovery clears the login set; a fresh login 4
+  are rejected. Executing recovery clears the login set; a fresh login 3
   is then chosen.
 
 ## Exact claims and limits — read first
@@ -51,7 +50,7 @@ possibility of recovery."):
 
 ## Layout
 
-- `src/bavib/registry.py` — login 4 (chosen from the 21, 1/family) + 7-of-21 recovery registry (core)
+- `src/bavib/registry.py` — login 3 (Body+Device+Context, Knowledge recovery-only) + 7-of-21 recovery registry (core)
 - `src/bavib/inputs.py` — 21-variable pool (4 families), login-set validation, adapters (stubs)
 - `src/bavib/commitments.py` — commitment hashing / chain-record format
 - `contracts/BavibRecoveryRegistry.sol` — on-chain mirror (reference, unaudited, not deployed)

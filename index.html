@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BAV Information Bank — Four to enter. Seven to recover.</title>
-<meta name="description" content="BAV Information Bank research prototype: login 4 chosen from 21 variables, 1 per family; recovery 7-of-21. Proprietary. Not proven impossible to lose.">
+<title>BAV Information Bank — Three to enter. Seven to recover.</title>
+<meta name="description" content="BAV Information Bank research prototype: login 3 chosen from 21 variables (Body+Device+Context, Knowledge recovery-only); recovery 7-of-21. Proprietary. Not proven impossible to lose.">
 <style>
 :root{--bg:#060b18;--panel:#0a1226;--panel2:#0d1730;--gold:#e6c65a;--gold2:#c9a227;--ink:#f4efe3;--muted:#c9c2ae;--line:rgba(230,198,90,.28)}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.55;
@@ -18,7 +18,7 @@ h1 em{color:var(--gold);font-style:normal} .sub{text-align:center;color:var(--mu
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:1.4rem;position:relative}
 .card:before{content:"";position:absolute;inset:6px;border:1px solid rgba(230,198,90,.14);pointer-events:none}
 h2{color:var(--gold);font-size:1.45rem;margin:.2rem 0 .6rem;font-weight:500} h3{color:var(--gold);font-weight:500}
-.four{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
+.four{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.8rem;margin:1rem 0} @media(max-width:520px){.four{grid-template-columns:1fr}}
 .slot{border:1px solid var(--line);padding:.9rem;text-align:center;background:rgba(6,11,24,.55)}
 .slot b{display:block;font-size:1.6rem;color:var(--gold);font-family:system-ui,sans-serif} .slot span{color:var(--muted);font-size:.92rem}
 .ring{display:block;margin:0 auto;max-width:340px;width:100%;height:auto}
@@ -38,19 +38,18 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 </style></head><body><main class="wrap">
 <p class="eyebrow">BAV Information Bank · Research Prototype</p>
 <svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Gold signet seal motif"><circle cx="60" cy="60" r="54" fill="none" stroke="#c9a227" stroke-width="2"/><circle cx="60" cy="60" r="44" fill="none" stroke="#e6c65a"/><path d="M60 28 L88 60 L60 92 L32 60 Z" fill="none" stroke="#e6c65a"/><text x="60" y="67" text-anchor="middle" fill="#e6c65a" font-family="Georgia,serif" font-size="19">BAV</text></svg>
-<h1>Four to enter.<br><em>Seven to recover.</em></h1>
-<p class="sub">Login is 4 things you choose from 21 variables — one from each family. The 21 exist for the possibility of recovery: 7-of-21, weighted, never plain any-7.</p>
+<h1>Three to enter.<br><em>Seven to recover.</em></h1>
+<p class="sub">Login is 3 things you choose from 21 variables — Body, Device, Context. Knowledge is recovery-only. The 21 exist for the possibility of recovery: 7-of-21, weighted, never plain any-7.</p>
 <p class="notice"><strong>Proprietary. All rights reserved.</strong> Public for scrutiny only — no use, copy, distribution, or deployment without written permission. <a href="LICENSE">LICENSE</a></p>
 
 <section class="grid" aria-label="Login and recovery diagrams">
-<article class="card"><h2>Login — 4, chosen from the 21</h2>
-<p>Exactly one per family. All four required. No substitutes.</p>
+<article class="card"><h2>Login — 3, chosen from the 21</h2>
+<p>One Body, one Device, one Context. All three required. No substitutes. Knowledge (recovery code, PIN) is recovery-only — never login.</p>
 <div class="four">
 <div class="slot"><b aria-hidden="true">●</b>Body<span>e.g. face attestation</span></div>
 <div class="slot"><b aria-hidden="true">◆</b>Device<span>e.g. passkey</span></div>
-<div class="slot"><b aria-hidden="true">■</b>Knowledge<span>e.g. PIN</span></div>
 <div class="slot"><b aria-hidden="true">▲</b>Context<span>e.g. touch dynamics</span></div></div>
-<p>448 possible login sets (8×7×2×4). Changing the four requires proving the current four.</p></article>
+<p>224 possible login sets (8×7×4). Changing the three requires proving the current three.</p></article>
 
 <article class="card"><h2>Recovery — 7 of 21</h2>
 <svg class="ring" viewBox="0 0 320 320" role="img" aria-label="Ring of 21 variables; the top seven ranked slots are highlighted gold">
