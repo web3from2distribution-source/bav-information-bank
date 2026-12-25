@@ -5,9 +5,12 @@ LOGIN: exactly 3 things, 1 Body + 1 Device + 1 Context, user-chosen at
 enrollment FROM THE 21 VARIABLES, ALL 3 required, no substitutes -- a
 different slot from the same family does not log in; that path is recovery.
 Knowledge (recovery code/PIN) is recovery-only, never login.
-RECOVERY only: 21-variable pool (8+7+2+4, all 4 families), at least 7 distinct of 21,
-weighted >=60, cross-minimums >=1 hardware, >=1 liveness, >=3 families,
-delay+notice, cancellable, one-time expiring, revocation re-checked.
+RECOVERY only: ANY 7 distinct enrolled/live variables of the 21 mount to
+recover (Mr. Redd: "any of the 21 can be conclude to mount to 7 varioables
+in order to recover the account"). Weighted total, family count, hardware
+and liveness are ADVISORY scoring shown to the user, never blocking.
+Weakest-7 risk is real and labeled: the weakest 7 can recover.
+Delay+notice, cancellable, one-time expiring, revocation re-checked.
 The 21 are the possibility of recovery, not login/security factors.
 Commitments only; voice excluded; Gmail never root; raw never on-chain."""
 from __future__ import annotations
@@ -31,11 +34,11 @@ class Proposal:
 @dataclass
 class Registry:
     account_id_hash: str
-    threshold_weight: int = 60
+    threshold_weight: int = 60  # ADVISORY only; never blocks any-7 recovery
     delay_seconds: int = 48 * 3600
     proposal_ttl_seconds: int = 7 * 24 * 3600
-    min_families: int = 3  # >=3 of 4 families in the presented 7+
-    min_presented: int = 7  # 7-of-21 count floor; weighted/cross-minimums still gate
+    min_families: int = 3  # ADVISORY family breadth only; never blocks
+    min_presented: int = 7  # plain any-7-of-21 recovery gate
     total_slots: int = 21
     enrollments: dict[str, Enrollment] = field(default_factory=dict)
     login_set: dict[str, str] = field(default_factory=dict)  # family -> slot_id, exactly 3 (Body/Device/Context)
@@ -137,8 +140,9 @@ class Registry:
 
     # --- RECOVERY only: the 21 are the possibility of recovery ---
     def evaluate(self, presented: list[str]) -> dict:
-        """RECOVERY check only (not login): duplicates, unknown, revoked,
-        weight, cross-minimums over the 21-variable pool."""
+        """RECOVERY check only (not login): duplicates, unknown, revoked.
+        Gate is plain any-7 distinct enrolled/live of 21. Weight, families,
+        hardware and liveness are advisory scoring only, never blocking."""
         if len(set(presented)) != len(presented):
             raise ValueError("duplicate presented slot (duplicate/race guard)")
         total, fams = 0, set(); hw = live = False
@@ -155,6 +159,16 @@ class Registry:
                 "categories": sorted(fams),  # legacy alias
                 "meets_count": self.min_presented <= len(presented) <= self.total_slots,
                 "has_hardware": hw, "has_liveness": live,
+                # Advisory only -- shown, never blocking plain any-7:
+                "advisory_weight": total,
+                "advisory_meets_weight": total >= self.threshold_weight,
+                "advisory_family_count": len(fams),
+                "advisory_meets_family_breadth": len(fams) >= self.min_families,
+                "advisory_has_hardware": hw,
+                "advisory_has_liveness": live,
+                "advisory_strong": (total >= self.threshold_weight and hw
+                                    and live and len(fams) >= self.min_families),
+                # legacy aliases, advisory semantics:
                 "meets_threshold": total >= self.threshold_weight,
                 "meets_cross_minimums": (hw and live and len(fams) >= self.min_families)}
 
@@ -166,10 +180,7 @@ class Registry:
         ev = self.evaluate(presented)
         if not ev["meets_count"]:
             raise ValueError(f"7-of-21 count not met: {ev['presented_count']} distinct slots presented, need {self.min_presented}..{self.total_slots}")
-        if not ev["meets_threshold"]:
-            raise ValueError(f"weighted threshold not met: {ev['total_weight']} < {self.threshold_weight}")
-        if not ev["meets_cross_minimums"]:
-            raise ValueError(f"cross-minimums not met (need hardware + liveness + >={self.min_families} of 4 families): {ev}")
+        # Plain any-7: advisory weight/family/hardware/liveness never block.
         ts = int(time.time()) if now is None else now
         p = Proposal(proposal_id, tuple(presented), ev["total_weight"], ts,
                      ts + self.delay_seconds, ts + self.proposal_ttl_seconds)
@@ -196,8 +207,8 @@ class Registry:
             p.status = "expired"; raise ValueError("proposal expired (one-time, expiring)")
         # re-evaluate at execution: revocation during delay must block
         ev = self.evaluate(list(p.presented))
-        if not (ev["meets_count"] and ev["meets_threshold"] and ev["meets_cross_minimums"]):
-            raise ValueError("presented set no longer satisfies threshold/cross-minimums")
+        if not ev["meets_count"]:
+            raise ValueError("presented set no longer satisfies any-7-of-21 count")
         p.status = "executed"
         self.login_set = {}  # recovery resets login: choose a fresh login 3
         import hashlib

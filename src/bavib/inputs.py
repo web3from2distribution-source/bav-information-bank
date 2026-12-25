@@ -6,7 +6,8 @@ exactly 1 Body + 1 Device + 1 Context, all 3 required for normal login.
 Knowledge (offline recovery code / PIN) is RECOVERY-ONLY, never login.
 No substitutes at login; nothing outside the 21 can be a login thing.
 RECOVERY = the 21-variable pool (body 8 + device 7 + knowledge 2 +
-context 4), 7-of-21 possibility of recovery only, all 4 families in pool.
+context 4), ANY 7 of 21 mount to recover, all 4 families in pool.
+Weight/family/hardware/liveness are advisory scoring only, never blocking.
 Each slot belongs to exactly one family. Extensible/configurable; roster
 unproven. Proof tiers: proven / partial / speculative. Voice/speech
 excluded by design. Adapters are stubs: attestation HASH only; real
@@ -36,8 +37,8 @@ class InputSlot:
     default_weight: int
     on_chain: str          # what is recorded: always commitment/attestation hash
     note: str
-    is_hardware: bool = False   # hardware cross-minimum (subset of device family)
-    is_liveness: bool = False   # liveness cross-minimum (subset of body family)
+    is_hardware: bool = False   # hardware advisory flag (subset of device family)
+    is_liveness: bool = False   # liveness advisory flag (subset of body family)
     @property
     def category(self) -> str:  # legacy alias = family
         return self.family
@@ -56,7 +57,7 @@ SLOTS: tuple[InputSlot, ...] = (
     InputSlot("ecg_accessory","ECG via watch/accessory","body_biometric",False,"partial",10,"commitment hash","Replay spoof proven; liveness required.",False,True),
     InputSlot("iris_where_present","Iris where hardware exists","body_biometric",True,"partial",15,"attestation hash","Device-dependent availability.",False,True),
     InputSlot("palm_vein_accessory","Palm-vein via accessory","body_biometric",False,"partial",15,"commitment hash","Accessory-dependent; template stays local.",False,True),
-    InputSlot("bioimpedance","Bioimpedance / capacitive signature","body_biometric",True,"speculative",5,"commitment hash","Small-N research; must not carry recovery.",False,False),
+    InputSlot("bioimpedance","Bioimpedance / capacitive signature","body_biometric",True,"speculative",5,"commitment hash","Small-N research; counts toward any-7, advisory weight low.",False,False),
     InputSlot("hbc_touch","Human-body-communication touch channel","device_hardware_possession",False,"partial",10,"attestation hash","Transport only; leakage measured, encrypt.",False,False),
     InputSlot("seal_tag_qr","Physical seal/signet tag (NFC/QR read)","device_hardware_possession",True,"proven",15,"commitment hash","Ancient-seal precedent; copyable if QR-only.",False,False),
     InputSlot("guardian_approval","Guardian approval (delayed, cancellable)","context_behavior_attestation",True,"proven",25,"attestation hash","Social recovery; collusion/coercion risk.",False,False),
