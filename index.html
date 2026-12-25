@@ -23,7 +23,7 @@
 <body>
 
 <h1>BAV Information Bank</h1>
-<p class="sub">Weighted biometric-assisted account recovery — research prototype.</p>
+<p class="sub">Login 4 (1 per family, chosen from the 21) + 7-of-21 recovery possibility — research prototype.</p>
 
 <div class="notice">
   <strong>Proprietary. All rights reserved.</strong> Public for scrutiny and
@@ -51,17 +51,23 @@
       templates, or raw signals. Templates stay on-device.</li>
 </ul>
 
-<h2>How recovery is gated</h2>
-<p><strong>21 options, from 4 families of data types — 7-of-21 recovery</strong>,
-overwriting the prior 6+6 / 7-of-12 design. Families: Body/biometric
-<strong>8</strong>, Device/hardware possession <strong>7</strong>,
-Knowledge/secret <strong>2</strong>, Context/behavior/attestation
-<strong>4</strong> (8+7+2+4=21; each option in exactly one family).
+<h2>Login (4) is separate from recovery (7-of-21)</h2>
+<p><strong>Login = 4 things chosen by the user from the 21 variables,
+exactly 1 from each family, all 4 required, no substitutes.</strong>
+Example: face unlock attestation (Body) + passkey/WebAuthn (Device) +
+PIN (Knowledge) + touch dynamics (Context).</p>
+<p><strong>The 21 variables are for the possibility of recovery only</strong>
+— not the login, not the everyday security factors. Pool: 21 options from
+4 families — Body/biometric <strong>8</strong>, Device/hardware possession
+<strong>7</strong>, Knowledge/secret <strong>2</strong>,
+Context/behavior/attestation <strong>4</strong> (8+7+2+4=21; each option
+in exactly one family), overwriting the prior 6+6 / 7-of-12 design.
 Recovery requires <strong>all</strong> of: at least 7 distinct enrolled
 slots of 21, weighted total &ge; 60, cross-minimums (&ge;1 hardware factor,
 &ge;1 liveness factor, &ge;3 of the 4 families), and a delay with notice
 during which recovery can be cancelled. No single slot exceeds weight 30,
-so no one factor — or pair — recovers alone.</p>
+so no one factor — or pair — recovers alone. Executing recovery clears
+the login set; a fresh login 4 is then chosen from the 21.</p>
 
 <h2>The 21 variables, ranked</h2>
 <table>

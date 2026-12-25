@@ -6,16 +6,28 @@ written permission.
 
 ## What this is
 
-A databank/recovery design that is **not Gmail-based**: Gmail/Google is never
-the root of recovery. Account recovery is biometric-assisted under a
-21-variables plan, implemented here as **21 options from 4 families of
-data types, 7-of-21 recovery** (Mr. Redd rulings: overwrite prior 6+6 /
-7-of-12; 21 options from 4 families): Body/biometric 8 +
-Device/hardware possession 7 + Knowledge/secret 2 +
-Context/behavior/attestation 4 = 21, each option in exactly one family.
-Gate: at least 7 distinct of 21 AND weighted threshold ≥60 AND
-cross-minimums (≥1 hardware, ≥1 liveness, ≥3 of 4 families) — never
-plain any-7, weakest-7 sets are rejected by weight/cross-minimums.
+A databank design that is **not Gmail-based**: Gmail/Google is never the
+root of login or recovery. **Login and recovery are separate** (Mr. Redd,
+word for word: "so 4 things to login, 1 from each data family. But the 21
+variables arent for the login or the security factors. they are for the
+possibility of recovery."):
+
+- **LOGIN = 4 things, exactly 1 from each family** — Body/biometric,
+  Device/hardware possession, Knowledge/secret,
+  Context/behavior/attestation — **chosen by the user from the 21
+  variables** at enrollment ("the 4 things for the login will be chosen
+  from the 21 vars"), **all 4 required**
+  for normal login, no substitutes. Example (phone-first): face unlock
+  attestation (Body) + passkey/WebAuthn (Device) + PIN (Knowledge) +
+  touch dynamics (Context).
+- **RECOVERY = the 21-variable pool, 7-of-21 possibility of recovery
+  only.** The 21 are not the login and not the everyday security factors.
+  Pool: Body 8 + Device 7 + Knowledge 2 + Context 4 = 21, each option in
+  exactly one family. Recovery gate: at least 7 distinct of 21 AND
+  weighted threshold ≥60 AND cross-minimums (≥1 hardware, ≥1 liveness,
+  ≥3 of 4 families) + delay/notice — never plain any-7, weakest-7 sets
+  are rejected. Executing recovery clears the login set; a fresh login 4
+  is then chosen.
 
 ## Exact claims and limits — read first
 
@@ -39,8 +51,8 @@ plain any-7, weakest-7 sets are rejected by weight/cross-minimums.
 
 ## Layout
 
-- `src/bavib/registry.py` — weighted-threshold recovery registry (core)
-- `src/bavib/inputs.py` — 21 phone-first input slot definitions + adapters (stubs)
+- `src/bavib/registry.py` — login 4 (chosen from the 21, 1/family) + 7-of-21 recovery registry (core)
+- `src/bavib/inputs.py` — 21-variable pool (4 families), login-set validation, adapters (stubs)
 - `src/bavib/commitments.py` — commitment hashing / chain-record format
 - `contracts/BavibRecoveryRegistry.sol` — on-chain mirror (reference, unaudited, not deployed)
 - `docs/THEORY-LIST.md` — theories ranked by proof tier
