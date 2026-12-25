@@ -22,20 +22,21 @@ Exact claims held throughout:
 
 **Rulings (Mr. Redd): overwrite to 7 out of 21; 21 options, from 4
 families of data types; login separated from recovery** — word for word:
-"so 4 things to login, 1 from each data family. But the 21 variables
-arent for the login or the security factors. they are for the possibility
-of recovery." And: "the 4 things for the login will be chosen from the 21
-vars". The prior 6 body + 6 data / 7-of-12 design is superseded. There is
+"3 to enter, 7 to recover out of 21"; "3 to enter: Body + Device +
+Context, Knowledge recovery only". The prior 6 body + 6 data / 7-of-12
+design is superseded. There is
 no mandatory 12; all 21 slots are one pool, ranked by recovery value,
 each in exactly one of 4 families (8+7+2+4=21, below).
 
-- **LOGIN = 4 things chosen by the user from the 21 vars, exactly 1 per
-  family, all 4 required, no substitutes** (a same-family substitute does
-  not log in; that path is recovery). Example phone-first login set:
-  face unlock attestation (Body) + passkey/WebAuthn (Device) + PIN
-  (Knowledge) + touch dynamics (Context). Changing the login 4 requires
-  proving the current login 4; executing recovery clears the login set
-  and a fresh login 4 is chosen. 8x7x2x4 = 448 possible login sets.
+- **LOGIN = 3 things chosen by the user from the 21 vars: 1 Body +
+  1 Device + 1 Context, all 3 required, no substitutes** (a same-family
+  substitute does not log in; that path is recovery). **Knowledge
+  (recovery code/PIN) is recovery-only, never login.** Example
+  phone-first login set: face unlock attestation (Body) +
+  passkey/WebAuthn (Device) + touch dynamics (Context). Changing the
+  login 3 requires proving the current login 3; executing recovery
+  clears the login set and a fresh login 3 is chosen.
+  8x7x4 = 224 possible login sets.
 - **Enroll as many of the 21 as hardware allows** (priority order below);
   accessory/research slots substitute where a phone slot is absent.
 - **Recovery gate — possibility of recovery only (all must pass):** **≥ 7 distinct enrolled slots of 21**
@@ -132,8 +133,9 @@ Prior public design: 6 body + 6 data, all 12 mandatory, 7-of-12 recovery.
 
 ### Decisions flagged for Mr. Redd
 
-- **D1 — Gate shape: RULED.** Login = 4 chosen from the 21 vars, 1 per
-  family, all required. Recovery = 7-of-21 possibility only, 4 families
+- **D1 — Gate shape: RULED.** Login = 3 chosen from the 21 vars
+  (Body+Device+Context; Knowledge recovery-only), all required.
+  Recovery = 7-of-21 possibility only, 4 families
   (8+7+2+4), ≥60 weighted + cross-minimums (hardware + liveness +
   ≥3 families) + delay/notice, implemented in code/tests/sim/contract.
 - **D2 — Enrollment minimum:** how many of 21 must be enrolled before an

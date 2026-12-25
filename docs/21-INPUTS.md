@@ -3,15 +3,17 @@
 Roster unproven, extensible/configurable. Voice/speech do not count.
 On-chain = commitment/attestation hash only, never raw biometric/template/signal.
 
-**Login vs recovery (Mr. Redd, word for word):** "so 4 things to login, 1
-from each data family. But the 21 variables arent for the login or the
-security factors. they are for the possibility of recovery." And: "the 4
-things for the login will be chosen from the 21 vars".
+**Login vs recovery (Mr. Redd, word for word):** "3 to enter, 7 to
+recover out of 21"; "3 to enter: Body + Device + Context, Knowledge
+recovery only".
 
-- **LOGIN = 4 things chosen by the user from the 21 vars, exactly 1 per
-  family, all 4 required, no substitutes.** Example: face (Body) +
-  passkey (Device) + PIN (Knowledge) + touch dynamics (Context).
-- **RECOVERY = 7-of-21 possibility only** (overwrites 6+6 / 7-of-12):
+- **LOGIN = 3 things chosen by the user from the 21 vars: 1 Body +
+  1 Device + 1 Context, all 3 required, no substitutes. Knowledge
+  (recovery code/PIN) is recovery-only, never login.** 8×7×4 = 224
+  possible login sets. Example: face (Body) + passkey (Device) +
+  touch dynamics (Context).
+- **RECOVERY = 7-of-21 possibility only, all 4 families in pool**
+  (overwrites 6+6 / 7-of-12):
   >=7 distinct of 21 AND weighted threshold 60 AND cross-minimums
   hardware + liveness + >=3 of 4 families, delay+notice, cancellable,
   revocation. Plain any-7 rejected: weakest-7 (weight 51) fails
@@ -26,7 +28,7 @@ Each option belongs to **exactly one** family:
 |---|---|---|
 | **Body / biometric** (`body_biometric`) | **8** | Traits/body signals sensed on-device; presence/liveness signal, not a secret, cannot rotate |
 | **Device / hardware possession** (`device_hardware_possession`) | **7** | Something held: secure element, key, tag, attested device |
-| **Knowledge / secret** (`knowledge_secret`) | **2** | Something known/kept offline: PIN/passphrase, recovery code (hash only) |
+| **Knowledge / secret** (`knowledge_secret`) | **2** | Something known/kept offline: PIN/passphrase, recovery code (hash only) — **recovery-only, never login** |
 | **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, guardian |
 | **Total** | **21** | 8 + 7 + 2 + 4 |
 
