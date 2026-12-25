@@ -1,14 +1,12 @@
-"""LOGIN vs RECOVERY are separate (Mr. Redd ruling, word for word):
-"so 4 things to login, 1 from each data family. But the 21 variables
-arent for the login or the security factors. they are for the possibility
-of recovery."
-LOGIN = 4 things, exactly 1 from each of the 4 families, chosen by the
-user at enrollment FROM THE 21 VARIABLES (Mr. Redd: "the 4 things for
-the login will be chosen from the 21 vars"), all 4 required for normal
-login. No substitutes at login; nothing outside the 21 can be a login thing.
+"""LOGIN vs RECOVERY are separate (Mr. Redd rulings, word for word):
+"3 to enter, 7 to recover out of 21" and "3 to enter: Body + Device +
+Context, Knowledge recovery only".
+LOGIN = 3 things chosen by the user at enrollment FROM THE 21 VARIABLES:
+exactly 1 Body + 1 Device + 1 Context, all 3 required for normal login.
+Knowledge (offline recovery code / PIN) is RECOVERY-ONLY, never login.
+No substitutes at login; nothing outside the 21 can be a login thing.
 RECOVERY = the 21-variable pool (body 8 + device 7 + knowledge 2 +
-context 4), 7-of-21 possibility of recovery only -- the 21 are not the
-login and not the everyday security factors.
+context 4), 7-of-21 possibility of recovery only, all 4 families in pool.
 Each slot belongs to exactly one family. Extensible/configurable; roster
 unproven. Proof tiers: proven / partial / speculative. Voice/speech
 excluded by design. Adapters are stubs: attestation HASH only; real
@@ -80,32 +78,37 @@ def validate_slot_id(slot_id: str) -> InputSlot:
         raise ValueError(f"unknown slot: {slot_id} (roster extensible via config, not ad hoc)")
     return BY_ID[slot_id]
 
-# --- LOGIN: 4 things, exactly 1 from each family, chosen at enrollment ---
+# --- LOGIN: 3 things, 1 Body + 1 Device + 1 Context, chosen at enrollment ---
+# Knowledge is recovery-only, never login. 8 x 7 x 4 = 224 possible login sets.
 LOGIN_FAMILY_ORDER = ("body_biometric", "device_hardware_possession",
-                      "knowledge_secret", "context_behavior_attestation")
+                      "context_behavior_attestation")
+RECOVERY_ONLY_FAMILY = "knowledge_secret"
 # Example phone-first login set (illustration, not a mandate):
-# face (Body) + passkey (Device) + PIN (Knowledge) + touch dynamics (Context).
-EXAMPLE_LOGIN_SET = ("face_unlock_attest", "passkey_webauthn",
-                     "pin_knowledge", "touch_dynamics")
+# face (Body) + passkey (Device) + touch dynamics (Context).
+EXAMPLE_LOGIN_SET = ("face_unlock_attest", "passkey_webauthn", "touch_dynamics")
 
 def validate_login_set(slot_ids) -> dict:
-    """Pure shape check: exactly 4, exactly 1 per family. Returns
+    """Pure shape check: exactly 3, 1 Body + 1 Device + 1 Context.
+    Knowledge is recovery-only and rejected for login. Returns
     {family: slot_id}. Enrollment/revocation checked by the registry."""
     ids = list(slot_ids)
-    if len(ids) != 4:
-        raise ValueError(f"login is exactly 4 things (1 per family), got {len(ids)}")
-    if len(set(ids)) != 4:
+    if len(ids) != 3:
+        raise ValueError(f"login is exactly 3 things (Body+Device+Context), got {len(ids)}")
+    if len(set(ids)) != 3:
         raise ValueError("login things must be distinct")
     by_family = {}
     for sid in ids:
         slot = validate_slot_id(sid)
+        if slot.family == RECOVERY_ONLY_FAMILY:
+            raise ValueError("Knowledge is recovery-only, never login "
+                             "(recovery code/PIN cannot be a login thing)")
         if slot.family in by_family:
-            raise ValueError(f"login takes exactly 1 from each family; "
+            raise ValueError(f"login takes exactly 1 Body + 1 Device + 1 Context; "
                              f"{slot.family} given twice")
         by_family[slot.family] = sid
-    if set(by_family) != set(FAMILIES):
-        raise ValueError(f"login must cover all 4 families, missing "
-                         f"{sorted(set(FAMILIES) - set(by_family))}")
+    if set(by_family) != set(LOGIN_FAMILY_ORDER):
+        raise ValueError(f"login must be 1 Body + 1 Device + 1 Context, missing "
+                         f"{sorted(set(LOGIN_FAMILY_ORDER) - set(by_family))}")
     return {fam: by_family[fam] for fam in LOGIN_FAMILY_ORDER}
 
 class AdapterStub:
