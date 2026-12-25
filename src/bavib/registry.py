@@ -1,15 +1,22 @@
-"""7-of-21 weighted-threshold recovery registry.
-Rules: 21 options from 4 families of data types (body_biometric 8,
-device_hardware_possession 7, knowledge_secret 2,
-context_behavior_attestation 4); at least 7 distinct of 21 (7-of-21),
-weighted threshold >=60 and cross-minimums >=1 hardware, >=1 liveness,
->=3 of the 4 families represented, delay+notice, cancellable,
-one-time expiring proposals, revocation. Commitments only."""
+"""LOGIN (4) separated from RECOVERY (7-of-21). Mr. Redd, word for word:
+"so 4 things to login, 1 from each data family. But the 21 variables
+arent for the login or the security factors. they are for the possibility
+of recovery."
+LOGIN: exactly 4 things, 1 from each family (body/device/knowledge/
+context), user-chosen at enrollment FROM THE 21 VARIABLES ("the 4 things
+for the login will be chosen from the 21 vars"), ALL 4 required, no
+substitutes -- a
+different slot from the same family does not log in; that path is recovery.
+RECOVERY only: 21-variable pool (8+7+2+4), at least 7 distinct of 21,
+weighted >=60, cross-minimums >=1 hardware, >=1 liveness, >=3 families,
+delay+notice, cancellable, one-time expiring, revocation re-checked.
+The 21 are the possibility of recovery, not login/security factors.
+Commitments only; voice excluded; Gmail never root; raw never on-chain."""
 from __future__ import annotations
 from dataclasses import dataclass, field
 import time
 from .commitments import assert_no_raw, is_commitment, chain_record
-from .inputs import validate_slot_id
+from .inputs import validate_slot_id, validate_login_set, LOGIN_FAMILY_ORDER
 
 @dataclass
 class Enrollment:
@@ -33,6 +40,7 @@ class Registry:
     min_presented: int = 7  # 7-of-21 count floor; weighted/cross-minimums still gate
     total_slots: int = 21
     enrollments: dict[str, Enrollment] = field(default_factory=dict)
+    login_set: dict[str, str] = field(default_factory=dict)  # family -> slot_id, exactly 4
     proposals: dict[str, Proposal] = field(default_factory=dict)
     events: list[dict] = field(default_factory=list)  # chain-recordable only
 
@@ -69,8 +77,70 @@ class Registry:
         e.revoked = True
         self._emit("revoke", e.commitment, int(time.time()) if now is None else now)
 
+    # --- LOGIN: 4 things, 1 per family, all required, no substitutes ---
+    def _require_enrolled_live(self, slot_id: str) -> Enrollment:
+        validate_slot_id(slot_id)
+        e = self.enrollments.get(slot_id)
+        if e is None:
+            raise ValueError(f"slot not enrolled: {slot_id}")
+        if e.revoked:
+            raise ValueError(f"slot revoked: {slot_id}")
+        return e
+
+    def choose_login_set(self, slot_ids, payload: dict | None = None,
+                         now: int | None = None) -> dict:
+        """Choose the login 4 at enrollment (exactly 1 per family, each
+        enrolled and live). Re-choosing requires presenting the current
+        login 4 first via change_login_set -- no silent overwrite."""
+        assert_no_raw(payload or {})
+        if self.login_set:
+            raise ValueError("login set already chosen (use change_login_set "
+                             "with the current login 4; no silent overwrite)")
+        chosen = validate_login_set(slot_ids)
+        for sid in chosen.values():
+            self._require_enrolled_live(sid)
+        self.login_set = chosen
+        import hashlib
+        ts = int(time.time()) if now is None else now
+        self._emit("login_set_chosen", hashlib.sha256(
+            "\x00".join(chosen[f] for f in LOGIN_FAMILY_ORDER).encode()).hexdigest(), ts)
+        return dict(chosen)
+
+    def verify_login(self, presented: list[str]) -> dict:
+        """Normal login: exactly the chosen 4, all of them. A substitute
+        from the same family, a subset, or recovery variables do NOT log
+        in -- those go through recovery. Raises on any mismatch."""
+        if not self.login_set:
+            raise ValueError("no login set chosen at enrollment")
+        presented_set = validate_login_set(presented)  # exactly 4, 1/family
+        for fam in LOGIN_FAMILY_ORDER:
+            if presented_set[fam] != self.login_set[fam]:
+                raise ValueError(f"login mismatch in {fam}: presented thing is "
+                                 f"not the chosen login thing (no substitutes; "
+                                 f"use recovery)")
+            self._require_enrolled_live(presented_set[fam])
+        return {"login": True, "families": list(LOGIN_FAMILY_ORDER),
+                "presented_count": 4}
+
+    def change_login_set(self, current_presented: list[str], new_slot_ids,
+                         now: int | None = None) -> dict:
+        """Rotate the login 4 only after proving the current login 4.
+        (After a recovery, re-enrollment chooses a fresh login 4.)"""
+        self.verify_login(current_presented)
+        chosen = validate_login_set(new_slot_ids)
+        for sid in chosen.values():
+            self._require_enrolled_live(sid)
+        self.login_set = chosen
+        import hashlib
+        ts = int(time.time()) if now is None else now
+        self._emit("login_set_changed", hashlib.sha256(
+            "\x00".join(chosen[f] for f in LOGIN_FAMILY_ORDER).encode()).hexdigest(), ts)
+        return dict(chosen)
+
+    # --- RECOVERY only: the 21 are the possibility of recovery ---
     def evaluate(self, presented: list[str]) -> dict:
-        """Pure check: duplicates, unknown, revoked, weight, cross-minimums."""
+        """RECOVERY check only (not login): duplicates, unknown, revoked,
+        weight, cross-minimums over the 21-variable pool."""
         if len(set(presented)) != len(presented):
             raise ValueError("duplicate presented slot (duplicate/race guard)")
         total, fams = 0, set(); hw = live = False
@@ -131,6 +201,7 @@ class Registry:
         if not (ev["meets_count"] and ev["meets_threshold"] and ev["meets_cross_minimums"]):
             raise ValueError("presented set no longer satisfies threshold/cross-minimums")
         p.status = "executed"
+        self.login_set = {}  # recovery resets login: choose a fresh login 4
         import hashlib
         self._emit("recovery_executed", hashlib.sha256(proposal_id.encode()).hexdigest(), ts)
         return p

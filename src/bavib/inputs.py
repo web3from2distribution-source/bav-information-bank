@@ -1,10 +1,18 @@
-"""21 options from 4 families of data types (Mr. Redd ruling), 7-of-21.
-Families: body_biometric (8), device_hardware_possession (7),
-knowledge_secret (2), context_behavior_attestation (4) = 21.
-Each slot belongs to exactly one family. Extensible/configurable; roster unproven.
-Proof tiers: proven / partial / speculative. Voice/speech excluded by design.
-Adapters are stubs: they return an attestation HASH placeholder interface only;
-real sensing stays on-device and raw data never leaves it."""
+"""LOGIN vs RECOVERY are separate (Mr. Redd ruling, word for word):
+"so 4 things to login, 1 from each data family. But the 21 variables
+arent for the login or the security factors. they are for the possibility
+of recovery."
+LOGIN = 4 things, exactly 1 from each of the 4 families, chosen by the
+user at enrollment FROM THE 21 VARIABLES (Mr. Redd: "the 4 things for
+the login will be chosen from the 21 vars"), all 4 required for normal
+login. No substitutes at login; nothing outside the 21 can be a login thing.
+RECOVERY = the 21-variable pool (body 8 + device 7 + knowledge 2 +
+context 4), 7-of-21 possibility of recovery only -- the 21 are not the
+login and not the everyday security factors.
+Each slot belongs to exactly one family. Extensible/configurable; roster
+unproven. Proof tiers: proven / partial / speculative. Voice/speech
+excluded by design. Adapters are stubs: attestation HASH only; real
+sensing stays on-device and raw data never leaves it."""
 from __future__ import annotations
 from dataclasses import dataclass
 import hashlib
@@ -71,6 +79,34 @@ def validate_slot_id(slot_id: str) -> InputSlot:
     if slot_id not in BY_ID:
         raise ValueError(f"unknown slot: {slot_id} (roster extensible via config, not ad hoc)")
     return BY_ID[slot_id]
+
+# --- LOGIN: 4 things, exactly 1 from each family, chosen at enrollment ---
+LOGIN_FAMILY_ORDER = ("body_biometric", "device_hardware_possession",
+                      "knowledge_secret", "context_behavior_attestation")
+# Example phone-first login set (illustration, not a mandate):
+# face (Body) + passkey (Device) + PIN (Knowledge) + touch dynamics (Context).
+EXAMPLE_LOGIN_SET = ("face_unlock_attest", "passkey_webauthn",
+                     "pin_knowledge", "touch_dynamics")
+
+def validate_login_set(slot_ids) -> dict:
+    """Pure shape check: exactly 4, exactly 1 per family. Returns
+    {family: slot_id}. Enrollment/revocation checked by the registry."""
+    ids = list(slot_ids)
+    if len(ids) != 4:
+        raise ValueError(f"login is exactly 4 things (1 per family), got {len(ids)}")
+    if len(set(ids)) != 4:
+        raise ValueError("login things must be distinct")
+    by_family = {}
+    for sid in ids:
+        slot = validate_slot_id(sid)
+        if slot.family in by_family:
+            raise ValueError(f"login takes exactly 1 from each family; "
+                             f"{slot.family} given twice")
+        by_family[slot.family] = sid
+    if set(by_family) != set(FAMILIES):
+        raise ValueError(f"login must cover all 4 families, missing "
+                         f"{sorted(set(FAMILIES) - set(by_family))}")
+    return {fam: by_family[fam] for fam in LOGIN_FAMILY_ORDER}
 
 class AdapterStub:
     """Phone-first adapter interface. Real adapter: sense on-device, match
