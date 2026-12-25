@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAV Information Bank — research prototype</title>
+<meta name="description" content="BAV Information Bank: weighted biometric-assisted recovery research. Proprietary. Not proven impossible to lose; roster decision in progress.">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 52rem;
+         padding: 2rem 1.25rem 4rem; line-height: 1.55; }
+  h1 { font-size: 1.9rem; margin-bottom: .25rem; }
+  .sub { opacity: .75; margin-top: 0; }
+  .notice { border: 1px solid currentColor; border-radius: .5rem;
+            padding: 1rem 1.25rem; margin: 1.5rem 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { text-align: left; padding: .4rem .5rem;
+           border-bottom: 1px solid rgba(128,128,128,.35); }
+  footer { margin-top: 3rem; font-size: .88rem; opacity: .8; }
+  code { font-size: .92em; }
+</style>
+</head>
+<body>
+
+<h1>BAV Information Bank</h1>
+<p class="sub">Weighted biometric-assisted account recovery — research prototype.</p>
+
+<div class="notice">
+  <strong>Proprietary. All rights reserved.</strong> Public for scrutiny and
+  evaluation only; no use, copy, distribution, or deployment without written
+  permission. See <a href="LICENSE">LICENSE</a>.
+</div>
+
+<h2>Exact claims — read first</h2>
+<ul>
+  <li><strong>Research, not a product.</strong> Unaudited, not deployed,
+      not production-ready.</li>
+  <li><strong>Not proven &ldquo;impossible to lose.&rdquo;</strong> That is the
+      design goal, not a result. Safer claim: designed so no single loss —
+      device, tag, trait, provider — is intended to be final, with each
+      loss mode to be tested.</li>
+  <li><strong>Roster decision in progress.</strong> The 21-variable roster
+      below is a ranked testing decision, not final. Partial and speculative
+      slots must not carry recovery alone.</li>
+  <li><strong>Gmail/Google is never the root</strong> of recovery.</li>
+  <li><strong>Voice/speech do not count.</strong></li>
+  <li><strong>Weakest-7 risk, plain:</strong> count alone never suffices — the
+      seven weakest slots weigh 51 and are rejected by the weighted gate.</li>
+  <li><strong>Raw biometric never on-chain.</strong> Blockchain records are
+      commitment / attestation hashes only — never raw biometrics,
+      templates, or raw signals. Templates stay on-device.</li>
+</ul>
+
+<h2>How recovery is gated</h2>
+<p>All 21 variables are one pool — <strong>7-of-21 recovery</strong>, overwriting
+the prior 6+6 / 7-of-12 design. Recovery requires <strong>all</strong> of:
+at least 7 distinct enrolled slots of 21, weighted total &ge; 60, cross-minimums
+(&ge;1 hardware factor, &ge;1 liveness-biometric factor, &ge;3 categories),
+and a delay with notice during which recovery can be cancelled. No single
+slot exceeds weight 30, so no one factor — or pair — recovers alone.</p>
+
+<h2>The 21 variables, ranked</h2>
+<table>
+  <thead><tr><th>#</th><th>Variable</th><th>Band</th><th>Weight</th><th>Proof tier</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Passkey / WebAuthn, device-bound</td><td>Priority data</td><td>30</td><td>proven</td></tr>
+    <tr><td>2</td><td>External hardware security key</td><td>Alternate data</td><td>30</td><td>proven</td></tr>
+    <tr><td>3</td><td>NFC secure-element tag</td><td>Priority data</td><td>25</td><td>proven</td></tr>
+    <tr><td>4</td><td>Guardian approval, delayed + cancellable</td><td>Priority data</td><td>25</td><td>proven pattern</td></tr>
+    <tr><td>5</td><td>Face unlock attestation</td><td>Priority body</td><td>20</td><td>proven (local unlock)</td></tr>
+    <tr><td>6</td><td>Fingerprint unlock attestation</td><td>Priority body</td><td>20</td><td>proven (local unlock)</td></tr>
+    <tr><td>7</td><td>Phone hardware attestation (TEE/SE)</td><td>Priority data</td><td>20</td><td>proven</td></tr>
+    <tr><td>8</td><td>Offline recovery code</td><td>Priority data</td><td>20</td><td>proven</td></tr>
+    <tr><td>9</td><td>Iris, where hardware exists</td><td>Priority body</td><td>15</td><td>partial</td></tr>
+    <tr><td>10</td><td>Palm-vein via accessory</td><td>Alternate body</td><td>15</td><td>partial</td></tr>
+    <tr><td>11</td><td>UWB secure ranging proximity</td><td>Alternate data</td><td>15</td><td>proven (proximity)</td></tr>
+    <tr><td>12</td><td>Physical seal/signet tag (NFC)</td><td>Alternate data</td><td>15</td><td>proven precedent</td></tr>
+    <tr><td>13</td><td>PPG via camera/flash</td><td>Priority body</td><td>10</td><td>partial</td></tr>
+    <tr><td>14</td><td>ECG via watch/accessory</td><td>Alternate body</td><td>10</td><td>partial</td></tr>
+    <tr><td>15</td><td>Human-body-communication touch channel</td><td>Alternate data</td><td>10</td><td>partial</td></tr>
+    <tr><td>16</td><td>PIN / passphrase</td><td>Priority data</td><td>10</td><td>proven</td></tr>
+    <tr><td>17</td><td>Gait / motion pattern</td><td>Priority body</td><td>8</td><td>partial</td></tr>
+    <tr><td>18</td><td>Touch / typing dynamics (no content)</td><td>Priority body</td><td>8</td><td>partial</td></tr>
+    <tr><td>19</td><td>Bioimpedance / capacitive signature</td><td>Alternate body</td><td>5</td><td>speculative</td></tr>
+    <tr><td>20</td><td>Coarse location/context, opt-in</td><td>Alternate data</td><td>5</td><td>partial</td></tr>
+    <tr><td>21</td><td>EEG via accessory</td><td>Alternate body</td><td>5</td><td>speculative</td></tr>
+  </tbody>
+</table>
+<p>Full decision — phone-first status, on-chain commitment form, independence,
+spoof/permanence, weakest-7 risk, and the 7-of-21 overwrite — in
+<a href="docs/21-VARIABLES-DECISION.md">docs/21-VARIABLES-DECISION.md</a>.
+Theory ranking in <a href="docs/THEORY-LIST.md">docs/THEORY-LIST.md</a>.</p>
+
+<h2>Status</h2>
+<p>Research prototype. Nothing deployed, no chain transaction made by this
+repository. Next steps before any deployment: finalize the roster with
+evidence per slot, longitudinal and presentation-attack testing, independent
+security review, legal/privacy review.</p>
+
+<footer>
+  <p>Copyright &copy; 2026 Arshad Khalil Redd / DBPrecept. All rights reserved.
+  Proprietary — viewing this page grants no license. Permission requests via
+  dbprecept.us.</p>
+</footer>
+
+</body>
+</html>
