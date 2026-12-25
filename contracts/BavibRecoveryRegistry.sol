@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-Proprietary
 // Copyright (c) 2026 Arshad Khalil Redd / DBPrecept. All rights reserved.
 // No use/copy/distribute/deploy without written permission. See ../LICENSE.
-// 21 options from 4 families of data types, 7-of-21 recovery (overwrites
-// prior 7-of-12): Body/biometric 8 + Device/hardware possession 7 +
-// Knowledge/secret 2 + Context/behavior/attestation 4 = 21, each slot in
-// exactly one family. >=7 distinct, weighted + cross-minimums gate
-// (>=1 hardware, >=1 liveness, >=3 of 4 families); weakest-7 cannot pass.
+// LOGIN vs RECOVERY separated (Mr. Redd, word for word): "so 4 things to
+// login, 1 from each data family. But the 21 variables arent for the login
+// or the security factors. they are for the possibility of recovery."
+// LOGIN: exactly 4, 1 per family (Body/Device/Knowledge/Context), chosen
+// at enrollment, all 4 required, no substitutes (verifyLogin).
+// RECOVERY only: 21-variable pool (8+7+2+4), >=7 distinct, weighted +
+// cross-minimums gate (>=1 hardware, >=1 liveness, >=3 families);
+// weakest-7 cannot pass. Recovery execution clears the login set.
 // UNAUDITED REFERENCE ONLY. NOT DEPLOYED. Commitments/attestations only:
 // never store raw biometric, template, signal, or identity data on-chain.
 pragma solidity ^0.8.24;
@@ -22,7 +25,10 @@ contract BavibRecoveryRegistry {
     uint64 public immutable delaySeconds;
     mapping(bytes32 => Enrollment) public enrollments; // slotIdHash => enrollment
     mapping(bytes32 => Proposal) public proposals;
+    bytes32[4] public loginSet; // LOGIN: [Body, Device, Knowledge, Context]
+    bool public loginSetChosen;
 
+    event LoginSetChosen(bytes32 loginSetHash);
     event Enrolled(bytes32 indexed slotIdHash, bytes32 commitment, uint16 weight);
     event Revoked(bytes32 indexed slotIdHash);
     event RecoveryProposed(bytes32 indexed proposalId, uint16 totalWeight, uint64 executeAfter);
@@ -32,6 +38,7 @@ contract BavibRecoveryRegistry {
     error NotOwner(); error AlreadyEnrolled(); error BadWeight();
     error ThresholdNotMet(); error CrossMinimumsNotMet(); error DelayNotElapsed();
     error Expired(); error NoPending(); error DuplicateSlot(); error RevokedSlot(); error CountNotMet();
+    error LoginFamilyMismatch(); error LoginAlreadyChosen(); error NoLoginSet();
 
     constructor(uint16 threshold_, uint64 delay_) {
         owner = msg.sender; thresholdWeight = threshold_; delaySeconds = delay_;
@@ -44,6 +51,30 @@ contract BavibRecoveryRegistry {
         if (weight == 0 || weight > 40) revert BadWeight();
         enrollments[slotIdHash] = Enrollment(commitment, weight, family, isHardware, isLiveness, false, true);
         emit Enrolled(slotIdHash, commitment, weight);
+    }
+    /// LOGIN: choose exactly 4, index = family (0 Body, 1 Device,
+    /// 2 Knowledge, 3 Context); each enrolled, live, family-matching.
+    function chooseLoginSet(bytes32[4] calldata slotIdHashes) external onlyOwner {
+        if (loginSetChosen) revert LoginAlreadyChosen();
+        for (uint i = 0; i < 4; i++) {
+            Enrollment storage e = enrollments[slotIdHashes[i]];
+            if (!e.exists || e.revoked) revert RevokedSlot();
+            if (uint8(e.family) != i) revert LoginFamilyMismatch();
+            loginSet[i] = slotIdHashes[i];
+        }
+        loginSetChosen = true;
+        emit LoginSetChosen(keccak256(abi.encode(slotIdHashes)));
+    }
+    /// LOGIN check: exactly the chosen 4, all live. No substitutes;
+    /// recovery variables do not log in. View only -- no login on-chain.
+    function verifyLogin(bytes32[4] calldata slotIdHashes) external view returns (bool) {
+        if (!loginSetChosen) revert NoLoginSet();
+        for (uint i = 0; i < 4; i++) {
+            if (slotIdHashes[i] != loginSet[i]) return false;
+            Enrollment storage e = enrollments[slotIdHashes[i]];
+            if (!e.exists || e.revoked) return false;
+        }
+        return true;
     }
     function revoke(bytes32 slotIdHash) external onlyOwner {
         Enrollment storage e = enrollments[slotIdHash];
@@ -81,7 +112,10 @@ contract BavibRecoveryRegistry {
         if (!p.pending) revert NoPending();
         if (block.timestamp < p.executeAfter) revert DelayNotElapsed();
         if (block.timestamp > p.expiresAt) { p.pending = false; revert Expired(); }
-        p.pending = false; emit RecoveryExecuted(proposalId);
+        p.pending = false;
+        loginSetChosen = false; // recovery resets login: choose fresh login 4
+        delete loginSet;
+        emit RecoveryExecuted(proposalId);
         // NOTE: production must re-verify presented set/revocation at execution
         // (core library does); do not deploy this reference as-is.
     }
