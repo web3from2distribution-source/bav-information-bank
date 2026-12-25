@@ -97,7 +97,11 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 
 <section><h2>Debit — bounded mandate, ledger-kept</h2>
 <p>Prepaid balance, debited only inside a mandate you set: <strong>per-debit cap, total cap, expiry, revocable — no mandate, no debit.</strong> Every deposit, mandate, debit and revocation is an event on the ledger. Pause stops debits, never traps your unused prepaid.</p>
-<p>The ledger cannot pull from a bank account or card. Fiat debit stays with licensed processors and their return/chargeback rules. <strong>Unaudited, not deployed, no real money.</strong> Research: <a href="docs/DEBIT-PAYMENTS.md">docs/DEBIT-PAYMENTS.md</a></p></section>
+<p><strong>Primary opening: USDC on Polygon</strong> (chain 137, native USDC, 6 decimals) prepaid under your mandate at $0.15/GB/month, first GB free. Verify chain and token before any future deposit — wrong network, wrong token is the classic loss.</p>
+<p><button disabled>Pay with USDC on Polygon — opening, not live</button>
+<button disabled>Stripe — placeholder until credentials</button>
+<button disabled>PayPal / Google Pay — later</button></p>
+<p>The ledger cannot pull from a bank account or card. Fiat debit stays with licensed processors and their return/chargeback rules. <strong>Unaudited, not deployed, no real money.</strong> Payments: <a href="docs/PAYMENTS.md">docs/PAYMENTS.md</a> · Research: <a href="docs/DEBIT-PAYMENTS.md">docs/DEBIT-PAYMENTS.md</a></p></section>
 
 <section class="claims"><h2>Exact claims</h2>
 <p><strong>Designed PQ-safe/recoverable. Not proven “always recoverable” or “impossible to lose.”</strong> That is the goal, not a result. Research prototype: unaudited, not deployed, not production-ready. Roster decision in progress.</p>

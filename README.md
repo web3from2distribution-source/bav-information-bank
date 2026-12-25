@@ -41,6 +41,17 @@ Full table, coverage, and unknowns: [docs/PRICING.md](docs/PRICING.md).
 Designed PQ-safe/recoverable — **NOT proven always recoverable /
 impossible to lose, unaudited. Margins unknown** (no invented costs).
 
+## Payments — USDC on Polygon primary, Stripe slot disabled
+
+Until Stripe credentials exist, the app opening **primarily accepts
+USDC on Polygon** (chain 137, native USDC
+`0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359`, 6 decimals) as prepaid
+under a bounded mandate. **Stripe is a disabled placeholder** (env
+names only in `.env.example`, no keys); PayPal/Google Pay later
+(GPay via processor). Checkout disabled today:
+**unaudited, not deployed, no real money.** Verify token/chain
+on-chain before any future deploy. [docs/PAYMENTS.md](docs/PAYMENTS.md)
+
 ## Debit payments — minimal ledger
 
 Prepaid balance + bounded debit mandate (per-debit cap, total cap,
@@ -80,6 +91,8 @@ FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
 - `contracts/BavibRecoveryRegistry.sol` — on-chain mirror (reference, unaudited, not deployed)
 - `contracts/BavibDebitLedger.sol` — minimal debit ledger (reference, unaudited, not deployed)
 - `src/bavib/debit.py` — Python mirror tests execute
+- `docs/PAYMENTS.md` — USDC/Polygon primary opening, Stripe disabled slot
+- `src/bavib/payments.py` — payment config/guards, env names only
 - `docs/DEBIT-PAYMENTS.md` — debit rails research, mandate design, risks
 - `docs/PRICING.md` — $0.15/GB/month triple pricing, table, unknowns
 - `src/bavib/pricing.py` — quote code (first GB free, triple $0.05)
