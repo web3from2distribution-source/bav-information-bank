@@ -39,15 +39,20 @@ each in exactly one of 4 families (8+7+2+4=21, below).
   8x7x4 = 224 possible login sets.
 - **Enroll as many of the 21 as hardware allows** (priority order below);
   accessory/research slots substitute where a phone slot is absent.
-- **Recovery gate — possibility of recovery only (all must pass):** **≥ 7 distinct enrolled slots of 21**
-  AND weighted total **≥ 60** AND cross-minimums (≥1 hardware,
-  ≥1 liveness, **≥3 of the 4 families**) AND delay + notice, cancellable,
+- **Recovery gate — plain any-7 (Mr. Redd ruling):** **any 7 distinct
+  enrolled/live slots of 21 mount to recover.** Weighted total, family
+  count, hardware and liveness are **advisory scoring shown, never
+  blocking** (advisory-strong = weight ≥60 + hardware + liveness +
+  ≥3 families; 58,541/116,280 seven-sets). Delay + notice, cancellable,
   revocation re-checked at execution.
-- **Weakest-7 risk, plain:** plain any-7-of-21 would let an attacker present
-  the seven weakest/easiest slots. That is why count alone never suffices:
-  the seven weakest weigh 51 (< 60) and fail cross-minimums, and code/sim
-  reject them. Correlation (e.g. face+passkey on one stolen phone) is not
-  yet modeled — named risk, not solved.
+- **Weakest-7 risk, plain:** an attacker presents the seven weakest/easiest
+  slots (weight 51, advisory-weak) and **they recover** under plain any-7.
+  Delay/notice/cancel + revocation are the remaining guards. Correlation
+  (e.g. face+passkey on one stolen phone) is not modeled — named risk.
+- **Pricing (Mr. Redd ruling):** first GB free, then **$0.15/GB/month** —
+  triple the existing $0.05 space-governor price, because designed
+  PQ-safe/recoverable. Table/coverage/unknowns in
+  [PRICING.md](PRICING.md). Not proven always recoverable; margins unknown.
 
 Weights match `src/bavib/inputs.py` exactly; no slot exceeds 30, so no
 single slot — or any pair — can reach 60 alone.
@@ -65,11 +70,9 @@ Each option belongs to **exactly one** family:
 | **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, guardian |
 | **Total** | **21** | 8 + 7 + 2 + 4 |
 
-Cross-minimum: the presented 7+ must span **≥3 of the 4 families**, plus
-≥1 hardware factor (passkey or external hardware key) and ≥1 liveness
-factor (body-family liveness slot). Knowledge family is only 2 by design —
-secrets are few, rotatable, and must never be co-stored; the family rule
-forces breadth instead of stacking one data type.
+Advisory breadth only (never blocking any-7): ≥3 families + hardware +
+liveness + weight ≥60. Knowledge is only 2 by design — secrets are few,
+rotatable, never co-stored.
 
 ## The ranked 21
 
@@ -106,11 +109,10 @@ and substitute a reserve slot of the same family when absent.
 
 Priority enrollment set (formerly core 12, no longer mandatory) =
 ranks 1, 3, 4, 5, 6, 7, 8, 9, 13, 16, 17, 18. Alternate 9 =
-ranks 2, 10, 11, 12, 14, 15, 19, 20, 21. Any 7 of the 21 may be presented;
-the weighted/cross-minimum gate decides, not the band.
-Total weight of all 21 = 321; threshold 60 is ~19% of total, reachable
-only across families, never by the weakest slots: the seven weakest
-(5+5+5+8+8+10+10 = 51) fail weight and cross-minimums.
+ranks 2, 10, 11, 12, 14, 15, 19, 20, 21. Any 7 of the 21 mount to recover; band/weight are advisory only.
+Total weight of all 21 = 321; advisory threshold 60 is ~19% of total.
+The seven weakest (5+5+5+8+8+10+10 = 51) are advisory-weak and still
+recover under plain any-7 — risk labeled, not hidden.
 
 ## Overwrite: 7-of-12 → 7-of-21
 
@@ -118,32 +120,31 @@ Prior public design: 6 body + 6 data, all 12 mandatory, 7-of-12 recovery.
 **Overwritten by Mr. Redd's ruling to 7 out of 21.** Consequences, plain:
 
 1. **Loss tolerance rises:** up to 14 of 21 slots can be lost/unavailable
-   and recovery is still *shape-possible* (gate must still pass) — vs 5 of
-   12 before. Enrollment breadth now matters more than any single slot.
-2. **Weakest-7 risk rises with it:** more slots = more easy combinations
-   (116,280 seven-sets; sim: 58,541 pass weighted+cross-minimums incl. ≥3 families, the rest
-   are rejected). Weighted ≥60 + cross-minimums + delay/notice are the
-   safeguards; without them 7-of-21 would be weaker than 7-of-12.
+   and any remaining 7 mount to recover — vs 5 of 12 before.
+2. **Weakest-7 risk rises with it, plain:** all 116,280 seven-sets mount
+   to recover; only 58,541 are advisory-strong. Plain any-7 is weaker
+   against an attacker than the prior weighted gate — Mr. Redd ruled any-7;
+   delay/notice/cancel + revocation remain.
 3. **No mandatory operations:** a missing iris sensor or worn fingerprint
    no longer blocks enrollment; alternate slots fill the pool.
 4. **Kept from prior design:** no server biometrics/templates, sealed-box
    local matching, quality-scored weight review (changes are noticed
    enrollment events, never silent), speculative slots capped at 5.
-   Space-governor/storage terms are a separate contract, unchanged here.
+   Space-governor price tripled to $0.15/GB/month, first GB free (PRICING.md).
 
 ### Decisions flagged for Mr. Redd
 
 - **D1 — Gate shape: RULED.** Login = 3 chosen from the 21 vars
   (Body+Device+Context; Knowledge recovery-only), all required.
-  Recovery = 7-of-21 possibility only, 4 families
-  (8+7+2+4), ≥60 weighted + cross-minimums (hardware + liveness +
-  ≥3 families) + delay/notice, implemented in code/tests/sim/contract.
+  Recovery = plain any-7-of-21, 4 families (8+7+2+4), advisory scoring
+  never blocking + delay/notice, in code/tests/sim/contract. Pricing
+  $0.15/GB/month triple, first GB free (docs/PRICING.md).
 - **D2 — Enrollment minimum:** how many of 21 must be enrolled before an
   account may hold value (recommend ≥12 enrolled, incl. ≥1 hardware and
   ≥1 liveness, so 7 remain presentable after losses)?
 - **D3 — Speculative slots:** keep bioimpedance + EEG at weight 5
   research-only, or drop to 0 until proven? Recommended: keep at 5,
-  never satisfying cross-minimums alone.
+  advisory-weak under plain any-7.
 - **D4 — Location slot:** keep coarse opt-in at 5, or remove for privacy?
   Recommended: opt-in only, default off.
 - **D5 — Delay:** 48h delay + notice (current code) vs longer for

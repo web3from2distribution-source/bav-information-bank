@@ -12,12 +12,11 @@ recovery only".
   (recovery code/PIN) is recovery-only, never login.** 8×7×4 = 224
   possible login sets. Example: face (Body) + passkey (Device) +
   touch dynamics (Context).
-- **RECOVERY = 7-of-21 possibility only, all 4 families in pool**
-  (overwrites 6+6 / 7-of-12):
-  >=7 distinct of 21 AND weighted threshold 60 AND cross-minimums
-  hardware + liveness + >=3 of 4 families, delay+notice, cancellable,
-  revocation. Plain any-7 rejected: weakest-7 (weight 51) fails
-  weight/cross-minimums — weakest-7 risk labeled, not hidden.
+- **RECOVERY = plain any-7-of-21, all 4 families in pool**
+  (overwrites 6+6 / 7-of-12): **any 7 distinct enrolled/live variables
+  mount to recover.** Weight/families/hardware/liveness are advisory
+  scoring shown, never blocking. Delay+notice, cancellable, revocation
+  re-checked. **Weakest-7 risk plain: weakest 7 (weight 51) CAN recover.**
 
 ## The 4 families (21 options, counts sum to 21)
 
@@ -32,11 +31,13 @@ Each option belongs to **exactly one** family:
 | **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, guardian |
 | **Total** | **21** | 8 + 7 + 2 + 4 |
 
-Cross-minimum: the presented 7+ must span **≥3 of the 4 families**, plus
-≥1 hardware factor (passkey or external hardware key) and ≥1 liveness
-factor (body-family liveness slot). Knowledge family is only 2 by design —
-secrets are few, rotatable, and must never be co-stored; the family rule
-forces breadth instead of stacking one data type.
+Advisory breadth (shown, never blocking): ≥3 of 4 families, ≥1 hardware,
+≥1 liveness, weight ≥60 = "advisory-strong" (58,541/116,280 seven-sets).
+Knowledge family is only 2 by design — secrets are few, rotatable, and
+must never be co-stored.
+
+**Pricing:** first GB free, then **$0.15/GB/month** (triple the existing
+$0.05 space-governor price) — see [PRICING.md](PRICING.md).
 
 
 | # | Input | Family (exactly one) | Phone-first | Proof tier | Weight | On-chain | Note |
@@ -54,7 +55,7 @@ forces breadth instead of stacking one data type.
 | 11 | ECG via watch/accessory | Body/biometric | accessory/no | partial | 10 | commitment hash | Replay spoof proven; liveness required. |
 | 12 | Iris where hardware exists | Body/biometric | yes | partial | 15 | attestation hash | Device-dependent availability. |
 | 13 | Palm-vein via accessory | Body/biometric | accessory/no | partial | 15 | commitment hash | Accessory-dependent; template stays local. |
-| 14 | Bioimpedance / capacitive signature | Body/biometric | yes | speculative | 5 | commitment hash | Small-N research; must not carry recovery. |
+| 14 | Bioimpedance / capacitive signature | Body/biometric | yes | speculative | 5 | commitment hash | Small-N research; counts toward any-7, advisory weight low. |
 | 15 | Human-body-communication touch channel | Device/hardware possession | accessory/no | partial | 10 | attestation hash | Transport only; leakage measured, encrypt. |
 | 16 | Physical seal/signet tag (NFC/QR read) | Device/hardware possession | yes | proven | 15 | commitment hash | Ancient-seal precedent; copyable if QR-only. |
 | 17 | Guardian approval (delayed, cancellable) | Context/behavior/attestation | yes | proven | 25 | attestation hash | Social recovery; collusion/coercion risk. |
