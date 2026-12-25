@@ -163,5 +163,54 @@ class T(unittest.TestCase):
         for e in r.events:
             self.assertEqual(set(e), {"v","event","account","commitment","ts","record_hash"})
 
+class DebitLedgerTests(unittest.TestCase):
+    def ledger(self):
+        from bavib.debit import DebitLedger
+        d = DebitLedger(); d.deposit("alice", 10_000_000)  # $10 prepaid
+        d.set_mandate("alice", 2_000_000, 5_000_000, expiry=10_000, now=100)
+        return d
+    def test_quote_triple_first_gb_free(self):
+        from bavib.debit import quote_monthly_micro
+        self.assertEqual(quote_monthly_micro(1_000), 0)          # 1 GB free
+        self.assertEqual(quote_monthly_micro(10_000), 1_350_000) # 10 GB $1.35
+        self.assertEqual(quote_monthly_micro(100_000), 14_850_000)
+    def test_debit_inside_mandate_and_duplicate_guard(self):
+        d = self.ledger()
+        amt = d.debit_storage("owner", "alice", 10_000, "inv-1", now=200)
+        self.assertEqual(amt, 1_350_000)
+        self.assertEqual(d.prepaid["alice"], 10_000_000 - 1_350_000)
+        self.assertEqual(d.accrued_revenue, 1_350_000)
+        with self.assertRaises(ValueError):  # same invoice never debits twice
+            d.debit_storage("owner", "alice", 10_000, "inv-1", now=201)
+    def test_no_mandate_revoked_expired_caps(self):
+        from bavib.debit import DebitLedger
+        d = DebitLedger(); d.deposit("bob", 10_000_000)
+        with self.assertRaises(ValueError):  # no mandate, no debit
+            d.debit_storage("owner", "bob", 10_000, "i1", now=1)
+        d = self.ledger(); d.revoke_mandate("alice")
+        with self.assertRaises(ValueError):  # revoked: future debits stop
+            d.debit_storage("owner", "alice", 10_000, "i2", now=200)
+        d = self.ledger()
+        with self.assertRaises(ValueError):  # expired
+            d.debit_storage("owner", "alice", 10_000, "i3", now=10_000)
+        with self.assertRaises(ValueError):  # over per-debit cap ($14.85 > $2)
+            d.debit_storage("owner", "alice", 100_000, "i4", now=200)
+        for n in range(3):  # total cap $5: 3 x $1.35 ok, 4th exceeds
+            d.debit_storage("owner", "alice", 10_000, f"t{n}", now=200)
+        with self.assertRaises(ValueError):
+            d.debit_storage("owner", "alice", 10_000, "t3", now=200)
+    def test_pause_blocks_debit_not_withdraw_and_revenue_only(self):
+        d = self.ledger()
+        d.debit_storage("owner", "alice", 10_000, "inv-1", now=200)
+        d.set_paused("owner", True)
+        with self.assertRaises(ValueError):
+            d.debit_storage("owner", "alice", 10_000, "inv-2", now=201)
+        self.assertEqual(d.withdraw_prepaid("alice", 1_000_000), 7_650_000)
+        self.assertEqual(d.withdraw_revenue("owner"), 1_350_000)  # accrued only
+        with self.assertRaises(ValueError):  # prepaid is not revenue
+            d.withdraw_revenue("owner")
+        with self.assertRaises(ValueError):  # non-owner cannot debit
+            d.debit_storage("mallory", "alice", 10_000, "inv-3", now=202)
+
 if __name__ == "__main__":
     unittest.main()
