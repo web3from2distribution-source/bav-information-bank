@@ -17,21 +17,33 @@
 // (per-debit cap, total cap, expiry, revocable). No mandate, no debit.
 // Owner can pause debits and withdraw only accrued revenue, never a
 // payer's unused prepaid balance. Payer can withdraw unused prepaid.
-// Token assumed standard ERC-20, 6 decimals (USD stablecoin units =
-// micro-USD). Fee-on-transfer / rebasing tokens are NOT supported;
-// deposit checks received amount and reverts on mismatch.
+// PRIMARY PAYMENT OPENING (Mr. Redd): USDC on Polygon PoS, chain 137,
+// native USDC 0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359, 6 decimals
+// (1 USDC = 1_000_000 units = $1.00 quote unit). Constructor enforces
+// chain + token + decimals and fails closed on any mismatch — verify
+// token/chain/symbol/decimals on-chain again before any future deploy.
+// Stripe is an off-chain disabled placeholder until credentials exist
+// (env names only, see .env.example / docs/PAYMENTS.md); PayPal/Google
+// Pay are later options. No fiat rail touches this contract.
+// Fee-on-transfer / rebasing tokens are NOT supported; deposit checks
+// received amount and reverts on mismatch.
 pragma solidity ^0.8.24;
 
 interface IERC20 {
     function transfer(address to, uint256 amount) external returns (bool);
     function transferFrom(address from, address to, uint256 amount) external returns (bool);
     function balanceOf(address account) external view returns (uint256);
+    function decimals() external view returns (uint8);
 }
 
 contract BavibDebitLedger {
     // $0.15/GB/month = 150_000 micro-USD per GB = 150 per milli-GB.
     uint256 public constant PRICE_MICRO_PER_MILLI_GB = 150;
     uint256 public constant FREE_MILLI_GB = 1_000;
+    uint256 public constant POLYGON_CHAIN_ID = 137;
+    address public constant USDC_POLYGON =
+        0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359;
+    uint8 public constant USDC_DECIMALS = 6;
 
     IERC20 public immutable token;
     address public owner;
@@ -51,8 +63,9 @@ contract BavibDebitLedger {
     mapping(address => uint256) public prepaid; // payer => micro-USD
     mapping(address => Mandate) public mandates;
     mapping(bytes32 => bool) public usedInvoice; // duplicate-debit guard
+    mapping(bytes32 => bool) public usedPayment; // duplicate-deposit guard
 
-    event Deposited(address indexed payer, uint256 amount, uint256 balance);
+    event Deposited(address indexed payer, bytes32 indexed paymentId, uint256 amount, uint256 balance);
     event Withdrawn(address indexed payer, uint256 amount, uint256 balance);
     event MandateSet(address indexed payer, uint256 maxPerDebit, uint256 maxTotal, uint64 expiry);
     event MandateRevoked(address indexed payer, uint256 spent);
@@ -75,6 +88,10 @@ contract BavibDebitLedger {
     error ReceivedMismatch(uint256 expected, uint256 received);
     error Reentrant();
     error NothingAccrued();
+    error WrongChain(uint256 chainId);
+    error WrongToken(address token);
+    error WrongDecimals(uint8 decimals);
+    error DuplicatePayment(bytes32 paymentId);
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -93,6 +110,11 @@ contract BavibDebitLedger {
 
     constructor(address token_, address treasury_) {
         if (token_ == address(0) || treasury_ == address(0)) revert ZeroAddress();
+        // Fail closed: Polygon USDC only. Re-verify before any deploy.
+        if (block.chainid != POLYGON_CHAIN_ID) revert WrongChain(block.chainid);
+        if (token_ != USDC_POLYGON) revert WrongToken(token_);
+        uint8 dec = IERC20(token_).decimals();
+        if (dec != USDC_DECIMALS) revert WrongDecimals(dec);
         token = IERC20(token_);
         treasury = treasury_;
         owner = msg.sender;
@@ -104,16 +126,23 @@ contract BavibDebitLedger {
         return (milliGb - FREE_MILLI_GB) * PRICE_MICRO_PER_MILLI_GB;
     }
 
-    /// Payer tops up prepaid balance. Requires prior ERC-20 approval
-    /// (bounded approval recommended; never unlimited).
-    function deposit(uint256 amount) external notPaused nonReentrant {
+    /// Payer tops up prepaid USDC balance. Requires prior ERC-20
+    /// approval (bounded approval recommended; never unlimited).
+    /// paymentId is a unique idempotency key: a retried/duplicated
+    /// deposit can never credit twice (duplicate/race guard).
+    function deposit(bytes32 paymentId, uint256 amount)
+        external notPaused nonReentrant
+    {
+        if (paymentId == bytes32(0)) revert ZeroAddress();
+        if (usedPayment[paymentId]) revert DuplicatePayment(paymentId);
         if (amount == 0) revert ZeroAmount();
+        usedPayment[paymentId] = true; // effect before external call
         uint256 before = token.balanceOf(address(this));
         if (!token.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
         uint256 received = token.balanceOf(address(this)) - before;
         if (received != amount) revert ReceivedMismatch(amount, received);
         prepaid[msg.sender] += amount;
-        emit Deposited(msg.sender, amount, prepaid[msg.sender]);
+        emit Deposited(msg.sender, paymentId, amount, prepaid[msg.sender]);
     }
 
     /// Payer withdraws unused prepaid. Allowed while paused: pause stops
