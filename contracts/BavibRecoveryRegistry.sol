@@ -21,7 +21,7 @@ pragma solidity ^0.8.24;
 contract BavibRecoveryRegistry {
     enum Family { BodyBiometric, DeviceHardwarePossession, KnowledgeSecret, ContextBehaviorAttestation } // counts 8/7/2/4 = 21
     struct Enrollment { bytes32 commitment; uint16 weight; Family family; bool isHardware; bool isLiveness; bool revoked; bool exists; }
-    struct Proposal { uint64 executeAfter; uint64 expiresAt; uint16 totalWeight; bool pending; bytes32 presentedHash; }
+    struct Proposal { uint64 executeAfter; uint64 expiresAt; uint16 totalWeight; bool pending; bytes32 presentedHash; bytes32[] presented; }
 
     uint8 public constant TOTAL_SLOTS = 21;
     uint8 public constant MIN_PRESENTED = 7; // 7-of-21
@@ -52,17 +52,23 @@ contract BavibRecoveryRegistry {
     error NotOwner(); error AlreadyEnrolled(); error BadWeight();
      error DelayNotElapsed();
     error Expired(); error NoPending(); error DuplicateSlot(); error RevokedSlot(); error CountNotMet();
-    error LoginFamilyMismatch(); error LoginAlreadyChosen(); error NoLoginSet();
+    error LoginFamilyMismatch(); error LoginAlreadyChosen(); error NoLoginSet(); error ZeroValue(); error BadConfig();
 
     constructor(uint16 threshold_, uint64 delay_) {
+        if (threshold_ == 0 || threshold_ > 321) revert BadConfig();
+        if (delay_ >= 7 days) revert BadConfig(); // TTL fixed 7d must exceed delay
         owner = msg.sender; advisoryThresholdWeight = threshold_; delaySeconds = delay_;
     }
     modifier onlyOwner() { if (msg.sender != owner) revert NotOwner(); _; }
 
+    uint8 public liveEnrollments;
     function enroll(bytes32 slotIdHash, bytes32 commitment, uint16 weight, Family family, bool isHardware, bool isLiveness) external onlyOwner {
+        if (slotIdHash == bytes32(0) || commitment == bytes32(0)) revert ZeroValue();
         Enrollment storage e = enrollments[slotIdHash];
+        if ((!e.exists || e.revoked) && liveEnrollments >= TOTAL_SLOTS) revert CountNotMet();
         if (e.exists && !e.revoked) revert AlreadyEnrolled();
         if (weight == 0 || weight > 40) revert BadWeight();
+        if (!e.exists || e.revoked) liveEnrollments++;
         enrollments[slotIdHash] = Enrollment(commitment, weight, family, isHardware, isLiveness, false, true);
         emit Enrolled(slotIdHash, commitment, weight);
     }
@@ -94,10 +100,12 @@ contract BavibRecoveryRegistry {
     function revoke(bytes32 slotIdHash) external onlyOwner {
         Enrollment storage e = enrollments[slotIdHash];
         if (!e.exists || e.revoked) revert RevokedSlot();
-        e.revoked = true; emit Revoked(slotIdHash);
+        e.revoked = true; liveEnrollments--; emit Revoked(slotIdHash);
     }
     function propose(bytes32 proposalId, bytes32[] calldata slotIdHashes) external {
+        if (proposalId == bytes32(0)) revert ZeroValue();
         if (proposals[proposalId].pending) revert NoPending();
+        if (proposals[proposalId].presentedHash != bytes32(0)) revert NoPending(); // no id reuse
         if (slotIdHashes.length < MIN_PRESENTED || slotIdHashes.length > TOTAL_SLOTS) revert CountNotMet();
         uint16 total; bool hw; bool live; uint8 famMask;
         for (uint i = 0; i < slotIdHashes.length; i++) {
@@ -114,8 +122,11 @@ contract BavibRecoveryRegistry {
         // Plain any-7 gate: total/fams/hw/live are advisory scoring only.
         emit RecoveryAdvisory(proposalId, total, advisoryThresholdWeight, fams, hw, live);
         uint64 execAfter = uint64(block.timestamp) + delaySeconds;
-        proposals[proposalId] = Proposal(execAfter, uint64(block.timestamp) + 7 days,
-            total, true, keccak256(abi.encode(slotIdHashes)));
+        Proposal storage np = proposals[proposalId];
+        np.executeAfter = execAfter; np.expiresAt = uint64(block.timestamp) + 7 days;
+        np.totalWeight = total; np.pending = true;
+        np.presentedHash = keccak256(abi.encode(slotIdHashes));
+        for (uint i = 0; i < slotIdHashes.length; i++) np.presented.push(slotIdHashes[i]);
         emit RecoveryProposed(proposalId, total, execAfter);
     }
     function cancel(bytes32 proposalId) external onlyOwner {
@@ -127,11 +138,22 @@ contract BavibRecoveryRegistry {
         if (!p.pending) revert NoPending();
         if (block.timestamp < p.executeAfter) revert DelayNotElapsed();
         if (block.timestamp > p.expiresAt) { p.pending = false; revert Expired(); }
+        // Re-verify at execution: revocation during delay blocks (any-7 count).
+        if (p.presented.length < MIN_PRESENTED || p.presented.length > TOTAL_SLOTS) revert CountNotMet();
+        for (uint i = 0; i < p.presented.length; i++) {
+            Enrollment storage e = enrollments[p.presented[i]];
+            if (!e.exists || e.revoked) revert RevokedSlot();
+        }
         p.pending = false;
+        for (uint i = 0; i < p.presented.length; i++) {
+            enrollments[p.presented[i]].revoked = true; // anti-replay: re-enroll fresh
+            liveEnrollments--;
+            emit Revoked(p.presented[i]);
+        }
         loginSetChosen = false; // recovery resets login: choose fresh login 3
         delete loginSet;
         emit RecoveryExecuted(proposalId);
-        // NOTE: production must re-verify presented set/revocation at execution
-        // (core library does); do not deploy this reference as-is.
+        // NOTE: slot-id hashes alone are not proof of possession; production
+        // needs per-slot challenge-response verification before propose.
     }
 }

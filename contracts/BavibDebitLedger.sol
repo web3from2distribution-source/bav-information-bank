@@ -47,6 +47,7 @@ contract BavibDebitLedger {
 
     IERC20 public immutable token;
     address public owner;
+    address public pendingOwner;
     address public treasury;
     bool public paused;
     uint256 public accruedRevenue; // debited, not yet withdrawn by treasury
@@ -62,8 +63,8 @@ contract BavibDebitLedger {
 
     mapping(address => uint256) public prepaid; // payer => micro-USD
     mapping(address => Mandate) public mandates;
-    mapping(bytes32 => bool) public usedInvoice; // duplicate-debit guard
-    mapping(bytes32 => bool) public usedPayment; // duplicate-deposit guard
+    mapping(address => mapping(bytes32 => bool)) public usedInvoice; // scoped per payer
+    mapping(address => mapping(bytes32 => bool)) public usedPayment; // scoped per payer
 
     event Deposited(address indexed payer, bytes32 indexed paymentId, uint256 amount, uint256 balance);
     event Withdrawn(address indexed payer, uint256 amount, uint256 balance);
@@ -134,9 +135,9 @@ contract BavibDebitLedger {
         external notPaused nonReentrant
     {
         if (paymentId == bytes32(0)) revert ZeroAddress();
-        if (usedPayment[paymentId]) revert DuplicatePayment(paymentId);
+        if (usedPayment[msg.sender][paymentId]) revert DuplicatePayment(paymentId);
         if (amount == 0) revert ZeroAmount();
-        usedPayment[paymentId] = true; // effect before external call
+        usedPayment[msg.sender][paymentId] = true; // effect before external call
         uint256 before = token.balanceOf(address(this));
         if (!token.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
         uint256 received = token.balanceOf(address(this)) - before;
@@ -161,7 +162,10 @@ contract BavibDebitLedger {
     function setMandate(uint256 maxPerDebit, uint256 maxTotal, uint64 expiry) external {
         if (maxPerDebit == 0 || maxTotal < maxPerDebit) revert ZeroAmount();
         if (expiry <= block.timestamp) revert MandateExpired();
-        mandates[msg.sender] = Mandate(maxPerDebit, maxTotal, 0, expiry, true);
+        Mandate storage old = mandates[msg.sender];
+        uint256 spent = old.active ? old.spent : 0; // replace never resets spent
+        if (spent > maxTotal) revert OverTotalCap(spent, maxTotal);
+        mandates[msg.sender] = Mandate(maxPerDebit, maxTotal, spent, expiry, true);
         emit MandateSet(msg.sender, maxPerDebit, maxTotal, expiry);
     }
 
@@ -181,7 +185,7 @@ contract BavibDebitLedger {
         external onlyOwner notPaused nonReentrant returns (uint256 amount)
     {
         if (payer == address(0) || invoiceId == bytes32(0)) revert ZeroAddress();
-        if (usedInvoice[invoiceId]) revert DuplicateInvoice(invoiceId);
+        if (usedInvoice[payer][invoiceId]) revert DuplicateInvoice(invoiceId);
         amount = quoteMonthlyMicro(milliGb);
         if (amount == 0) revert ZeroAmount(); // free tier needs no debit
         Mandate storage m = mandates[payer];
@@ -193,7 +197,7 @@ contract BavibDebitLedger {
         uint256 bal = prepaid[payer];
         if (bal < amount) revert InsufficientPrepaid(bal, amount);
         // Effects before any external call; this function makes none.
-        usedInvoice[invoiceId] = true;
+        usedInvoice[payer][invoiceId] = true;
         m.spent += amount;
         prepaid[payer] = bal - amount;
         accruedRevenue += amount;
@@ -214,6 +218,15 @@ contract BavibDebitLedger {
         emit Paused(paused_);
     }
 
+    event OwnerTransferProposed(address indexed pendingOwner);
+    function proposeOwner(address next) external onlyOwner {
+        if (next == address(0)) revert ZeroAddress();
+        pendingOwner = next; emit OwnerTransferProposed(next);
+    }
+    function acceptOwner() external {
+        if (msg.sender != pendingOwner) revert NotOwner();
+        owner = pendingOwner; pendingOwner = address(0);
+    }
     function setTreasury(address treasury_) external onlyOwner {
         if (treasury_ == address(0)) revert ZeroAddress();
         treasury = treasury_;
