@@ -9,7 +9,7 @@ ACCT = H("account-1")
 
 GOOD7 = ["passkey_webauthn","face_unlock_attest","nfc_tag","guardian_approval",
          "ppg_camera","finger_unlock_attest","device_attestation"]  # 7-of-21, weight 150
-LOGIN4 = list(EXAMPLE_LOGIN_SET)  # face+passkey+PIN+touch, 1 per family
+LOGIN3 = list(EXAMPLE_LOGIN_SET)  # face(Body)+passkey(Device)+touch(Context)
 def reg():
     r = Registry(ACCT, threshold_weight=60, delay_seconds=100)
     for sid in GOOD7 + ["recovery_code_hash","pin_knowledge","uwb_proximity",
@@ -86,52 +86,64 @@ class T(unittest.TestCase):
         self.assertEqual(len(c), 64)
         self.assertEqual(len(AdapterStub("face_unlock_attest").attest("local-ok")), 64)
         with self.assertRaises(ValueError): AdapterStub("speech")
-    def test_login_4_one_per_family_all_required(self):
+    def test_login_3_body_device_context_all_required(self):
         r = reg()
-        chosen = r.choose_login_set(LOGIN4, now=1001)
-        self.assertEqual(set(chosen), set(FAMILIES))  # exactly 1 per family
-        self.assertTrue(r.verify_login(LOGIN4)["login"])
-        self.assertTrue(r.verify_login(list(reversed(LOGIN4)))["login"])  # order-free
-        with self.assertRaises(ValueError): r.verify_login(LOGIN4[:3])       # subset
-        with self.assertRaises(ValueError): r.verify_login(LOGIN4 + ["nfc_tag"])  # 5
+        chosen = r.choose_login_set(LOGIN3, now=1001)
+        self.assertEqual(set(chosen), {"body_biometric",
+            "device_hardware_possession", "context_behavior_attestation"})
+        self.assertTrue(r.verify_login(LOGIN3)["login"])
+        self.assertTrue(r.verify_login(list(reversed(LOGIN3)))["login"])  # order-free
+        with self.assertRaises(ValueError): r.verify_login(LOGIN3[:2])       # subset
+        with self.assertRaises(ValueError): r.verify_login(LOGIN3 + ["nfc_tag"])  # 4
         with self.assertRaises(ValueError):  # substitute same family: no login
-            r.verify_login(["finger_unlock_attest","passkey_webauthn",
-                            "pin_knowledge","touch_dynamics"])
-        with self.assertRaises(ValueError):  # two from one family, one missing
-            r.verify_login(["face_unlock_attest","finger_unlock_attest",
-                            "passkey_webauthn","pin_knowledge"])
-        with self.assertRaises(ValueError): validate_login_set(LOGIN4[:3])
-        with self.assertRaises(ValueError): r.choose_login_set(LOGIN4)  # no overwrite
-    def test_login_4_chosen_from_the_21_vars(self):
+            r.verify_login(["finger_unlock_attest","passkey_webauthn","touch_dynamics"])
+        with self.assertRaises(ValueError):  # two Body, Context missing
+            r.verify_login(["face_unlock_attest","finger_unlock_attest","passkey_webauthn"])
+        with self.assertRaises(ValueError): validate_login_set(LOGIN3[:2])
+        with self.assertRaises(ValueError): r.choose_login_set(LOGIN3)  # no overwrite
+    def test_knowledge_recovery_only_never_login(self):
+        for know in ("pin_knowledge", "recovery_code_hash"):
+            with self.assertRaises(ValueError):  # Knowledge cannot replace Context
+                validate_login_set(["face_unlock_attest","passkey_webauthn",know])
+            with self.assertRaises(ValueError):  # nor be a 4th login thing
+                validate_login_set(LOGIN3 + [know])
+        # ...but Knowledge still counts in the 7-of-21 recovery pool:
+        r = reg()
+        ev = r.evaluate(["passkey_webauthn","face_unlock_attest","nfc_tag",
+                         "guardian_approval","recovery_code_hash",
+                         "pin_knowledge","device_attestation"])
+        self.assertIn("knowledge_secret", ev["families"])
+    def test_login_3_chosen_from_the_21_vars_224_sets(self):
         pool = {s.slot_id for s in SLOTS}
-        self.assertTrue(set(LOGIN4) <= pool)  # chosen from the 21 vars
+        self.assertTrue(set(LOGIN3) <= pool)  # chosen from the 21 vars
+        self.assertEqual(8 * 7 * 4, 224)  # Body x Device x Context login sets
         with self.assertRaises(ValueError):  # outside the 21: not a login thing
-            validate_login_set(["face_unlock_attest","passkey_webauthn",
-                                "pin_knowledge","sms_code"])
+            validate_login_set(["face_unlock_attest","passkey_webauthn","sms_code"])
         with self.assertRaises(ValueError):  # voice never counts, even for login
-            validate_login_set(["voiceprint","passkey_webauthn",
-                                "pin_knowledge","touch_dynamics"])
+            validate_login_set(["voiceprint","passkey_webauthn","touch_dynamics"])
     def test_login_vs_recovery_separated(self):
-        r = reg(); r.choose_login_set(LOGIN4, now=1001)
-        with self.assertRaises(ValueError):  # login 4 alone is not recovery
-            r.propose_recovery("login-not-recovery", LOGIN4, now=2000)
+        r = reg(); r.choose_login_set(LOGIN3, now=1001)
+        with self.assertRaises(ValueError):  # login 3 alone is not recovery
+            r.propose_recovery("login-not-recovery", LOGIN3, now=2000)
         with self.assertRaises(ValueError):  # recovery 7 is not login
             r.verify_login(GOOD7)
         p = r.propose_recovery("rec", GOOD7, now=2000)  # recovery still 7-of-21
         r.execute_recovery("rec", now=2100)
-        self.assertEqual(r.login_set, {})  # recovery resets login 4
-        with self.assertRaises(ValueError): r.verify_login(LOGIN4)
-        r.choose_login_set(LOGIN4, now=2200)  # fresh login 4 after recovery
-        self.assertTrue(r.verify_login(LOGIN4)["login"])
-    def test_login_revoked_and_change_requires_current_4(self):
-        r = reg(); r.choose_login_set(LOGIN4, now=1001)
-        new4 = ["finger_unlock_attest","nfc_tag","recovery_code_hash","gait_motion"]
-        with self.assertRaises(ValueError):  # wrong current 4 cannot rotate
-            r.change_login_set(new4, new4, now=1002)
-        r.change_login_set(LOGIN4, new4, now=1003)
-        self.assertTrue(r.verify_login(new4)["login"])
+        self.assertEqual(r.login_set, {})  # recovery resets login 3
+        with self.assertRaises(ValueError): r.verify_login(LOGIN3)
+        r.choose_login_set(LOGIN3, now=2200)  # fresh login 3 after recovery
+        self.assertTrue(r.verify_login(LOGIN3)["login"])
+    def test_login_revoked_and_change_requires_current_3(self):
+        r = reg(); r.choose_login_set(LOGIN3, now=1001)
+        new3 = ["finger_unlock_attest","nfc_tag","gait_motion"]
+        with self.assertRaises(ValueError):  # wrong current 3 cannot rotate
+            r.change_login_set(new3, new3, now=1002)
+        with self.assertRaises(ValueError):  # Knowledge cannot enter via change
+            r.change_login_set(LOGIN3, ["finger_unlock_attest","nfc_tag","pin_knowledge"], now=1002)
+        r.change_login_set(LOGIN3, new3, now=1003)
+        self.assertTrue(r.verify_login(new3)["login"])
         r.revoke("gait_motion", now=1004)
-        with self.assertRaises(ValueError): r.verify_login(new4)  # revoked blocks
+        with self.assertRaises(ValueError): r.verify_login(new3)  # revoked blocks
     def test_chain_events_hash_only(self):
         r = reg(); r.propose_recovery("p", GOOD7, now=2000)
         for e in r.events:
