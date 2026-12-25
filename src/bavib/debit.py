@@ -3,7 +3,9 @@
 Proprietary; see LICENSE. UNAUDITED, NOT DEPLOYED, NO REAL MONEY.
 Solidity compile is unrun where solc is unavailable; this mirror is what
 tests execute. Amounts are micro-USD (6-decimal stablecoin units).
-Storage: $0.15/GB/month, first GB free.
+Storage: $0.15/GB/month, first GB free. Primary rail: USDC on
+Polygon (chain 137, 6 decimals) — see payments.py / docs/PAYMENTS.md.
+Stripe slot disabled placeholder until credentials (env names only).
 """
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -40,15 +42,21 @@ class DebitLedger:
     prepaid: dict = field(default_factory=dict)
     mandates: dict = field(default_factory=dict)
     used_invoices: set = field(default_factory=set)
+    used_payments: set = field(default_factory=set)
     events: list = field(default_factory=list)  # audit ledger mirror
 
-    def deposit(self, payer: str, amount: int) -> int:
+    def deposit(self, payer: str, amount: int, payment_id: str = "") -> int:
         if self.paused:
             raise DebitError("paused")
         if amount <= 0:
             raise DebitError("zero amount")
+        if payment_id:
+            if payment_id in self.used_payments:  # retry never credits twice
+                raise DebitError("duplicate payment")
+            self.used_payments.add(payment_id)
         self.prepaid[payer] = self.prepaid.get(payer, 0) + amount
-        self.events.append(("Deposited", payer, amount, self.prepaid[payer]))
+        self.events.append(("Deposited", payer, payment_id, amount,
+                            self.prepaid[payer]))
         return self.prepaid[payer]
 
     def withdraw_prepaid(self, payer: str, amount: int) -> int:
