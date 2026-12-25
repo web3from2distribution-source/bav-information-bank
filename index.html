@@ -52,38 +52,42 @@
 </ul>
 
 <h2>How recovery is gated</h2>
-<p>All 21 variables are one pool — <strong>7-of-21 recovery</strong>, overwriting
-the prior 6+6 / 7-of-12 design. Recovery requires <strong>all</strong> of:
-at least 7 distinct enrolled slots of 21, weighted total &ge; 60, cross-minimums
-(&ge;1 hardware factor, &ge;1 liveness-biometric factor, &ge;3 categories),
-and a delay with notice during which recovery can be cancelled. No single
-slot exceeds weight 30, so no one factor — or pair — recovers alone.</p>
+<p><strong>21 options, from 4 families of data types — 7-of-21 recovery</strong>,
+overwriting the prior 6+6 / 7-of-12 design. Families: Body/biometric
+<strong>8</strong>, Device/hardware possession <strong>7</strong>,
+Knowledge/secret <strong>2</strong>, Context/behavior/attestation
+<strong>4</strong> (8+7+2+4=21; each option in exactly one family).
+Recovery requires <strong>all</strong> of: at least 7 distinct enrolled
+slots of 21, weighted total &ge; 60, cross-minimums (&ge;1 hardware factor,
+&ge;1 liveness factor, &ge;3 of the 4 families), and a delay with notice
+during which recovery can be cancelled. No single slot exceeds weight 30,
+so no one factor — or pair — recovers alone.</p>
 
 <h2>The 21 variables, ranked</h2>
 <table>
-  <thead><tr><th>#</th><th>Variable</th><th>Band</th><th>Weight</th><th>Proof tier</th></tr></thead>
+  <thead><tr><th>#</th><th>Variable</th><th>Family</th><th>Weight</th><th>Proof tier</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td>Passkey / WebAuthn, device-bound</td><td>Priority data</td><td>30</td><td>proven</td></tr>
-    <tr><td>2</td><td>External hardware security key</td><td>Alternate data</td><td>30</td><td>proven</td></tr>
-    <tr><td>3</td><td>NFC secure-element tag</td><td>Priority data</td><td>25</td><td>proven</td></tr>
-    <tr><td>4</td><td>Guardian approval, delayed + cancellable</td><td>Priority data</td><td>25</td><td>proven pattern</td></tr>
-    <tr><td>5</td><td>Face unlock attestation</td><td>Priority body</td><td>20</td><td>proven (local unlock)</td></tr>
-    <tr><td>6</td><td>Fingerprint unlock attestation</td><td>Priority body</td><td>20</td><td>proven (local unlock)</td></tr>
-    <tr><td>7</td><td>Phone hardware attestation (TEE/SE)</td><td>Priority data</td><td>20</td><td>proven</td></tr>
-    <tr><td>8</td><td>Offline recovery code</td><td>Priority data</td><td>20</td><td>proven</td></tr>
-    <tr><td>9</td><td>Iris, where hardware exists</td><td>Priority body</td><td>15</td><td>partial</td></tr>
-    <tr><td>10</td><td>Palm-vein via accessory</td><td>Alternate body</td><td>15</td><td>partial</td></tr>
-    <tr><td>11</td><td>UWB secure ranging proximity</td><td>Alternate data</td><td>15</td><td>proven (proximity)</td></tr>
-    <tr><td>12</td><td>Physical seal/signet tag (NFC)</td><td>Alternate data</td><td>15</td><td>proven precedent</td></tr>
-    <tr><td>13</td><td>PPG via camera/flash</td><td>Priority body</td><td>10</td><td>partial</td></tr>
-    <tr><td>14</td><td>ECG via watch/accessory</td><td>Alternate body</td><td>10</td><td>partial</td></tr>
-    <tr><td>15</td><td>Human-body-communication touch channel</td><td>Alternate data</td><td>10</td><td>partial</td></tr>
-    <tr><td>16</td><td>PIN / passphrase</td><td>Priority data</td><td>10</td><td>proven</td></tr>
-    <tr><td>17</td><td>Gait / motion pattern</td><td>Priority body</td><td>8</td><td>partial</td></tr>
-    <tr><td>18</td><td>Touch / typing dynamics (no content)</td><td>Priority body</td><td>8</td><td>partial</td></tr>
-    <tr><td>19</td><td>Bioimpedance / capacitive signature</td><td>Alternate body</td><td>5</td><td>speculative</td></tr>
-    <tr><td>20</td><td>Coarse location/context, opt-in</td><td>Alternate data</td><td>5</td><td>partial</td></tr>
-    <tr><td>21</td><td>EEG via accessory</td><td>Alternate body</td><td>5</td><td>speculative</td></tr>
+    <tr><td>1</td><td>Passkey / WebAuthn, device-bound</td><td>Device/hardware possession</td><td>30</td><td>proven</td></tr>
+    <tr><td>2</td><td>External hardware security key</td><td>Device/hardware possession</td><td>30</td><td>proven</td></tr>
+    <tr><td>3</td><td>NFC secure-element tag</td><td>Device/hardware possession</td><td>25</td><td>proven</td></tr>
+    <tr><td>4</td><td>Guardian approval, delayed + cancellable</td><td>Context/behavior/attestation</td><td>25</td><td>proven pattern</td></tr>
+    <tr><td>5</td><td>Face unlock attestation</td><td>Body/biometric</td><td>20</td><td>proven (local unlock)</td></tr>
+    <tr><td>6</td><td>Fingerprint unlock attestation</td><td>Body/biometric</td><td>20</td><td>proven (local unlock)</td></tr>
+    <tr><td>7</td><td>Phone hardware attestation (TEE/SE)</td><td>Device/hardware possession</td><td>20</td><td>proven</td></tr>
+    <tr><td>8</td><td>Offline recovery code</td><td>Knowledge/secret</td><td>20</td><td>proven</td></tr>
+    <tr><td>9</td><td>Iris, where hardware exists</td><td>Body/biometric</td><td>15</td><td>partial</td></tr>
+    <tr><td>10</td><td>Palm-vein via accessory</td><td>Body/biometric</td><td>15</td><td>partial</td></tr>
+    <tr><td>11</td><td>UWB secure ranging proximity</td><td>Device/hardware possession</td><td>15</td><td>proven (proximity)</td></tr>
+    <tr><td>12</td><td>Physical seal/signet tag (NFC)</td><td>Device/hardware possession</td><td>15</td><td>proven precedent</td></tr>
+    <tr><td>13</td><td>PPG via camera/flash</td><td>Body/biometric</td><td>10</td><td>partial</td></tr>
+    <tr><td>14</td><td>ECG via watch/accessory</td><td>Body/biometric</td><td>10</td><td>partial</td></tr>
+    <tr><td>15</td><td>Human-body-communication touch channel</td><td>Device/hardware possession</td><td>10</td><td>partial</td></tr>
+    <tr><td>16</td><td>PIN / passphrase</td><td>Knowledge/secret</td><td>10</td><td>proven</td></tr>
+    <tr><td>17</td><td>Gait / motion pattern</td><td>Context/behavior/attestation</td><td>8</td><td>partial</td></tr>
+    <tr><td>18</td><td>Touch / typing dynamics (no content)</td><td>Context/behavior/attestation</td><td>8</td><td>partial</td></tr>
+    <tr><td>19</td><td>Bioimpedance / capacitive signature</td><td>Body/biometric</td><td>5</td><td>speculative</td></tr>
+    <tr><td>20</td><td>Coarse location/context, opt-in</td><td>Context/behavior/attestation</td><td>5</td><td>partial</td></tr>
+    <tr><td>21</td><td>EEG via accessory</td><td>Body/biometric</td><td>5</td><td>speculative</td></tr>
   </tbody>
 </table>
 <p>Full decision — phone-first status, on-chain commitment form, independence,

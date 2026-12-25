@@ -8,10 +8,14 @@ written permission.
 
 A databank/recovery design that is **not Gmail-based**: Gmail/Google is never
 the root of recovery. Account recovery is biometric-assisted under a
-21-variables plan, implemented here as **7-of-21 recovery** (Mr. Redd ruling:
-overwrite prior 6+6 / 7-of-12): at least 7 distinct of 21 slots AND
-weighted threshold ≥60 AND cross-minimums — never plain any-7, weakest-7
-sets are rejected by weight/cross-minimums.
+21-variables plan, implemented here as **21 options from 4 families of
+data types, 7-of-21 recovery** (Mr. Redd rulings: overwrite prior 6+6 /
+7-of-12; 21 options from 4 families): Body/biometric 8 +
+Device/hardware possession 7 + Knowledge/secret 2 +
+Context/behavior/attestation 4 = 21, each option in exactly one family.
+Gate: at least 7 distinct of 21 AND weighted threshold ≥60 AND
+cross-minimums (≥1 hardware, ≥1 liveness, ≥3 of 4 families) — never
+plain any-7, weakest-7 sets are rejected by weight/cross-minimums.
 
 ## Exact claims and limits — read first
 
@@ -40,7 +44,7 @@ sets are rejected by weight/cross-minimums.
 - `src/bavib/commitments.py` — commitment hashing / chain-record format
 - `contracts/BavibRecoveryRegistry.sol` — on-chain mirror (reference, unaudited, not deployed)
 - `docs/THEORY-LIST.md` — theories ranked by proof tier
-- `docs/21-INPUTS.md` — 21 inputs, phone-first, what goes on-chain
+- `docs/21-INPUTS.md` — 21 inputs in 4 families (8+7+2+4), phone-first, on-chain form
 - `docs/21-VARIABLES-DECISION.md` — ranked 21-variable decision, 7-of-21
   gate overwriting 6+6 / 7-of-12, weakest-7 risk plain;
   decisions D2–D6 flagged for Mr. Redd, roster not final
