@@ -77,8 +77,12 @@ FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
   commitments, and attestations only — **never raw biometrics, templates,
   raw signals, or private numbers**. Raw values are rejected by code.
 - **Biometric = presence/consent signal, not a secret.** Traits are not
-  secrets and cannot rotate. Cross-minimums require at least one hardware
-  factor and one liveness-biometric factor among presented inputs.
+  secrets and cannot rotate. Hardware/liveness/family/weight are advisory
+  scoring only under plain any-7, never blocking (Mr. Redd ruling).
+- **IDs alone never count in the model.** Login/recovery calls must present
+  each slot's enrolled commitment; that is a prototype gate only, NOT
+  authentication (commitments are public). Production needs per-slot
+  challenge-response signatures/attestations — not built, not claimed.
 - Recovery is plain any-7-of-21 + delay + notice, cancellable during the
   delay; advisory scoring never blocks. Weakest-7 and correlation risk are
   plain, not solved claims.
@@ -101,8 +105,8 @@ FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
 - `docs/21-VARIABLES-DECISION.md` — ranked 21-variable decision, 7-of-21
   plain any-7 gate overwriting 6+6 / 7-of-12, weakest-7 risk plain;
   decisions D2–D6 flagged for Mr. Redd, roster not final
-- `index.html` — static GitHub Pages site (proprietary notice, exact claims);
-  live only once pushed and Pages is enabled on the repo
+- `index.html` — static GitHub Pages site (proprietary notice, exact claims)
+- `docs/REVIEW-30-60.md` — 36-pass review log, findings/fixes/risks
 - `tests/` — runnable tests; `sim/sim.py` — threshold simulation
 
 ## Run
