@@ -1,117 +1,120 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BAV Information Bank — research prototype</title>
-<meta name="description" content="BAV Information Bank: weighted biometric-assisted recovery research. Proprietary. Not proven impossible to lose; roster decision in progress.">
+<title>BAV Information Bank — Four to enter. Seven to recover.</title>
+<meta name="description" content="BAV Information Bank research prototype: login 4 chosen from 21 variables, 1 per family; recovery 7-of-21. Proprietary. Not proven impossible to lose.">
 <style>
-  :root { color-scheme: light dark; }
-  body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 52rem;
-         padding: 2rem 1.25rem 4rem; line-height: 1.55; }
-  h1 { font-size: 1.9rem; margin-bottom: .25rem; }
-  .sub { opacity: .75; margin-top: 0; }
-  .notice { border: 1px solid currentColor; border-radius: .5rem;
-            padding: 1rem 1.25rem; margin: 1.5rem 0; }
-  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
-  th, td { text-align: left; padding: .4rem .5rem;
-           border-bottom: 1px solid rgba(128,128,128,.35); }
-  footer { margin-top: 3rem; font-size: .88rem; opacity: .8; }
-  code { font-size: .92em; }
-</style>
-</head>
-<body>
+:root{--bg:#060b18;--panel:#0a1226;--panel2:#0d1730;--gold:#e6c65a;--gold2:#c9a227;--ink:#f4efe3;--muted:#c9c2ae;--line:rgba(230,198,90,.28)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.55;
+background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(230,198,90,.045) 31px 32px),radial-gradient(900px 500px at 50% -10%,#16244d 0,transparent 60%)}
+a{color:var(--gold)} a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:72rem;margin:0 auto;padding:2rem 1.25rem 3rem}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-family:system-ui,sans-serif;font-size:.75rem;text-align:center}
+.seal{display:block;margin:.5rem auto;width:118px;height:118px}
+h1{text-align:center;font-size:clamp(2.2rem,6vw,4.2rem);line-height:1.05;margin:.4rem 0;font-weight:500}
+h1 em{color:var(--gold);font-style:normal} .sub{text-align:center;color:var(--muted);max-width:44rem;margin:0 auto 1.5rem;font-size:1.08rem}
+.notice{border:1px solid var(--line);background:rgba(13,23,48,.75);padding:.9rem 1.1rem;text-align:center;font-family:system-ui,sans-serif;font-size:.92rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin:1.5rem 0} @media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:1.4rem;position:relative}
+.card:before{content:"";position:absolute;inset:6px;border:1px solid rgba(230,198,90,.14);pointer-events:none}
+h2{color:var(--gold);font-size:1.45rem;margin:.2rem 0 .6rem;font-weight:500} h3{color:var(--gold);font-weight:500}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
+.slot{border:1px solid var(--line);padding:.9rem;text-align:center;background:rgba(6,11,24,.55)}
+.slot b{display:block;font-size:1.6rem;color:var(--gold);font-family:system-ui,sans-serif} .slot span{color:var(--muted);font-size:.92rem}
+.ring{display:block;margin:0 auto;max-width:340px;width:100%;height:auto}
+.ring .track{fill:none;stroke:rgba(230,198,90,.25);stroke-width:1.5} .ring .dot{fill:#101d3d;stroke:var(--gold2);stroke-width:1.4}
+.ring .dot.sel{fill:var(--gold)} .ring .num{fill:var(--ink);font:700 10px system-ui,sans-serif;text-align:center;text-anchor:middle}
+.ring .sel+.num{fill:#060b18} .ring text.center{fill:var(--gold);font:500 25px Georgia,serif;text-anchor:middle}
+.ring text.centersub{fill:var(--muted);font:12px system-ui,sans-serif;text-anchor:middle;letter-spacing:.18em}
+.legend{font-family:system-ui,sans-serif;font-size:.9rem;color:var(--muted);text-align:center}
+.mark.body{color:#e6c65a}.mark.device{color:#9fc2ff}.mark.know{color:#f0a6a6}.mark.ctx{color:#a8d8b9}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem} @media(max-width:760px){.tiers{grid-template-columns:1fr}}
+.tier{border-top:2px solid var(--gold2);padding-top:.7rem} .tier p{color:var(--muted);margin:.3rem 0}
+.claims{border-left:3px solid var(--gold2);padding:.2rem 0 .2rem 1.1rem;color:var(--muted)} .claims strong{color:var(--ink)}
+details{margin:1.5rem 0;border:1px solid var(--line);padding:1rem 1.2rem;background:rgba(10,18,38,.7)} summary{cursor:pointer;color:var(--gold);font-size:1.1rem}
+table{border-collapse:collapse;width:100%;font-family:system-ui,sans-serif;font-size:.92rem;margin-top:1rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid rgba(230,198,90,.16)} th{color:var(--gold)}
+footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-align:center;color:var(--muted);font-size:.92rem}
+</style></head><body><main class="wrap">
+<p class="eyebrow">BAV Information Bank · Research Prototype</p>
+<svg class="seal" viewBox="0 0 120 120" role="img" aria-label="Gold signet seal motif"><circle cx="60" cy="60" r="54" fill="none" stroke="#c9a227" stroke-width="2"/><circle cx="60" cy="60" r="44" fill="none" stroke="#e6c65a"/><path d="M60 28 L88 60 L60 92 L32 60 Z" fill="none" stroke="#e6c65a"/><text x="60" y="67" text-anchor="middle" fill="#e6c65a" font-family="Georgia,serif" font-size="19">BAV</text></svg>
+<h1>Four to enter.<br><em>Seven to recover.</em></h1>
+<p class="sub">Login is 4 things you choose from 21 variables — one from each family. The 21 exist for the possibility of recovery: 7-of-21, weighted, never plain any-7.</p>
+<p class="notice"><strong>Proprietary. All rights reserved.</strong> Public for scrutiny only — no use, copy, distribution, or deployment without written permission. <a href="LICENSE">LICENSE</a></p>
 
-<h1>BAV Information Bank</h1>
-<p class="sub">Login 4 (1 per family, chosen from the 21) + 7-of-21 recovery possibility — research prototype.</p>
+<section class="grid" aria-label="Login and recovery diagrams">
+<article class="card"><h2>Login — 4, chosen from the 21</h2>
+<p>Exactly one per family. All four required. No substitutes.</p>
+<div class="four">
+<div class="slot"><b aria-hidden="true">●</b>Body<span>e.g. face attestation</span></div>
+<div class="slot"><b aria-hidden="true">◆</b>Device<span>e.g. passkey</span></div>
+<div class="slot"><b aria-hidden="true">■</b>Knowledge<span>e.g. PIN</span></div>
+<div class="slot"><b aria-hidden="true">▲</b>Context<span>e.g. touch dynamics</span></div></div>
+<p>448 possible login sets (8×7×2×4). Changing the four requires proving the current four.</p></article>
 
-<div class="notice">
-  <strong>Proprietary. All rights reserved.</strong> Public for scrutiny and
-  evaluation only; no use, copy, distribution, or deployment without written
-  permission. See <a href="LICENSE">LICENSE</a>.
-</div>
+<article class="card"><h2>Recovery — 7 of 21</h2>
+<svg class="ring" viewBox="0 0 320 320" role="img" aria-label="Ring of 21 variables; the top seven ranked slots are highlighted gold">
+<circle class="track" cx="160" cy="160" r="128"/><circle class="dot sel" cx="160.0" cy="32.0" r="13"><title>1. Passkey / WebAuthn — Device, weight 30, proven</title></circle><text class="num" x="160.0" y="35.5">1</text>
+<circle class="dot sel" cx="197.7" cy="37.7" r="13"><title>2. Hardware security key — Device, weight 30, proven</title></circle><text class="num" x="197.7" y="41.2">2</text>
+<circle class="dot sel" cx="232.1" cy="54.2" r="13"><title>3. NFC secure-element tag — Device, weight 25, proven</title></circle><text class="num" x="232.1" y="57.7">3</text>
+<circle class="dot sel" cx="260.1" cy="80.2" r="13"><title>4. Guardian approval — Context, weight 25, proven pattern</title></circle><text class="num" x="260.1" y="83.7">4</text>
+<circle class="dot sel" cx="279.2" cy="113.2" r="13"><title>5. Face unlock attestation — Body, weight 20, proven · local unlock</title></circle><text class="num" x="279.2" y="116.7">5</text>
+<circle class="dot sel" cx="287.6" cy="150.4" r="13"><title>6. Fingerprint attestation — Body, weight 20, proven · local unlock</title></circle><text class="num" x="287.6" y="153.9">6</text>
+<circle class="dot sel" cx="284.8" cy="188.5" r="13"><title>7. Phone hardware attestation — Device, weight 20, proven</title></circle><text class="num" x="284.8" y="192.0">7</text>
+<circle class="dot" cx="270.9" cy="224.0" r="13"><title>8. Offline recovery code — Knowledge, weight 20, proven</title></circle><text class="num" x="270.9" y="227.5">8</text>
+<circle class="dot" cx="247.1" cy="253.8" r="13"><title>9. Iris — Body, weight 15, partial</title></circle><text class="num" x="247.1" y="257.3">9</text>
+<circle class="dot" cx="215.5" cy="275.3" r="13"><title>10. Palm-vein — Body, weight 15, partial</title></circle><text class="num" x="215.5" y="278.8">10</text>
+<circle class="dot" cx="179.1" cy="286.6" r="13"><title>11. UWB ranging — Device, weight 15, proven · proximity</title></circle><text class="num" x="179.1" y="290.1">11</text>
+<circle class="dot" cx="140.9" cy="286.6" r="13"><title>12. Seal / signet tag — Device, weight 15, proven precedent</title></circle><text class="num" x="140.9" y="290.1">12</text>
+<circle class="dot" cx="104.5" cy="275.3" r="13"><title>13. PPG — Body, weight 10, partial</title></circle><text class="num" x="104.5" y="278.8">13</text>
+<circle class="dot" cx="72.9" cy="253.8" r="13"><title>14. ECG — Body, weight 10, partial</title></circle><text class="num" x="72.9" y="257.3">14</text>
+<circle class="dot" cx="49.1" cy="224.0" r="13"><title>15. Body-communication touch — Device, weight 10, partial</title></circle><text class="num" x="49.1" y="227.5">15</text>
+<circle class="dot" cx="35.2" cy="188.5" r="13"><title>16. PIN / passphrase — Knowledge, weight 10, proven</title></circle><text class="num" x="35.2" y="192.0">16</text>
+<circle class="dot" cx="32.4" cy="150.4" r="13"><title>17. Gait / motion — Context, weight 8, partial</title></circle><text class="num" x="32.4" y="153.9">17</text>
+<circle class="dot" cx="40.8" cy="113.2" r="13"><title>18. Touch dynamics — Context, weight 8, partial</title></circle><text class="num" x="40.8" y="116.7">18</text>
+<circle class="dot" cx="59.9" cy="80.2" r="13"><title>19. Bioimpedance signature — Body, weight 5, speculative</title></circle><text class="num" x="59.9" y="83.7">19</text>
+<circle class="dot" cx="87.9" cy="54.2" r="13"><title>20. Coarse location (opt-in) — Context, weight 5, partial</title></circle><text class="num" x="87.9" y="57.7">20</text>
+<circle class="dot" cx="122.3" cy="37.7" r="13"><title>21. EEG — Body, weight 5, speculative</title></circle><text class="num" x="122.3" y="41.2">21</text>
 
-<h2>Exact claims — read first</h2>
-<ul>
-  <li><strong>Research, not a product.</strong> Unaudited, not deployed,
-      not production-ready.</li>
-  <li><strong>Not proven &ldquo;impossible to lose.&rdquo;</strong> That is the
-      design goal, not a result. Safer claim: designed so no single loss —
-      device, tag, trait, provider — is intended to be final, with each
-      loss mode to be tested.</li>
-  <li><strong>Roster decision in progress.</strong> The 21-variable roster
-      below is a ranked testing decision, not final. Partial and speculative
-      slots must not carry recovery alone.</li>
-  <li><strong>Gmail/Google is never the root</strong> of recovery.</li>
-  <li><strong>Voice/speech do not count.</strong></li>
-  <li><strong>Weakest-7 risk, plain:</strong> count alone never suffices — the
-      seven weakest slots weigh 51 and are rejected by the weighted gate.</li>
-  <li><strong>Raw biometric never on-chain.</strong> Blockchain records are
-      commitment / attestation hashes only — never raw biometrics,
-      templates, or raw signals. Templates stay on-device.</li>
-</ul>
+<text class="center" x="160" y="158">7 / 21</text><text class="centersub" x="160" y="182">RECOVERY ONLY</text></svg>
+<p class="legend"><span class="mark body">●</span> Body 8 · <span class="mark device">◆</span> Device 7 · <span class="mark know">■</span> Knowledge 2 · <span class="mark ctx">▲</span> Context 4</p>
+<p>Gate: ≥7 distinct <strong>and</strong> weight ≥60 <strong>and</strong> ≥3 families, ≥1 hardware, ≥1 liveness — then delay, notice, cancellable. Weakest seven weigh 51 and are rejected.</p></article>
+</section>
 
-<h2>Login (4) is separate from recovery (7-of-21)</h2>
-<p><strong>Login = 4 things chosen by the user from the 21 variables,
-exactly 1 from each family, all 4 required, no substitutes.</strong>
-Example: face unlock attestation (Body) + passkey/WebAuthn (Device) +
-PIN (Knowledge) + touch dynamics (Context).</p>
-<p><strong>The 21 variables are for the possibility of recovery only</strong>
-— not the login, not the everyday security factors. Pool: 21 options from
-4 families — Body/biometric <strong>8</strong>, Device/hardware possession
-<strong>7</strong>, Knowledge/secret <strong>2</strong>,
-Context/behavior/attestation <strong>4</strong> (8+7+2+4=21; each option
-in exactly one family), overwriting the prior 6+6 / 7-of-12 design.
-Recovery requires <strong>all</strong> of: at least 7 distinct enrolled
-slots of 21, weighted total &ge; 60, cross-minimums (&ge;1 hardware factor,
-&ge;1 liveness factor, &ge;3 of the 4 families), and a delay with notice
-during which recovery can be cancelled. No single slot exceeds weight 30,
-so no one factor — or pair — recovers alone. Executing recovery clears
-the login set; a fresh login 4 is then chosen from the 21.</p>
+<section><h2>Proof tiers, honest</h2><div class="tiers">
+<div class="tier"><h3>Proven</h3><p>Passkeys, hardware keys, NFC secure elements, local face/finger unlock, recovery codes — in their proven roles only.</p></div>
+<div class="tier"><h3>Partial</h3><p>Iris, palm-vein, PPG, ECG, gait, touch — distinctive in places, permanence and spoof limits measured.</p></div>
+<div class="tier"><h3>Speculative</h3><p>Bioimpedance signature and EEG. Far reaches, kept labeled — they must not carry recovery.</p></div>
+</div></section>
 
-<h2>The 21 variables, ranked</h2>
-<table>
-  <thead><tr><th>#</th><th>Variable</th><th>Family</th><th>Weight</th><th>Proof tier</th></tr></thead>
-  <tbody>
-    <tr><td>1</td><td>Passkey / WebAuthn, device-bound</td><td>Device/hardware possession</td><td>30</td><td>proven</td></tr>
-    <tr><td>2</td><td>External hardware security key</td><td>Device/hardware possession</td><td>30</td><td>proven</td></tr>
-    <tr><td>3</td><td>NFC secure-element tag</td><td>Device/hardware possession</td><td>25</td><td>proven</td></tr>
-    <tr><td>4</td><td>Guardian approval, delayed + cancellable</td><td>Context/behavior/attestation</td><td>25</td><td>proven pattern</td></tr>
-    <tr><td>5</td><td>Face unlock attestation</td><td>Body/biometric</td><td>20</td><td>proven (local unlock)</td></tr>
-    <tr><td>6</td><td>Fingerprint unlock attestation</td><td>Body/biometric</td><td>20</td><td>proven (local unlock)</td></tr>
-    <tr><td>7</td><td>Phone hardware attestation (TEE/SE)</td><td>Device/hardware possession</td><td>20</td><td>proven</td></tr>
-    <tr><td>8</td><td>Offline recovery code</td><td>Knowledge/secret</td><td>20</td><td>proven</td></tr>
-    <tr><td>9</td><td>Iris, where hardware exists</td><td>Body/biometric</td><td>15</td><td>partial</td></tr>
-    <tr><td>10</td><td>Palm-vein via accessory</td><td>Body/biometric</td><td>15</td><td>partial</td></tr>
-    <tr><td>11</td><td>UWB secure ranging proximity</td><td>Device/hardware possession</td><td>15</td><td>proven (proximity)</td></tr>
-    <tr><td>12</td><td>Physical seal/signet tag (NFC)</td><td>Device/hardware possession</td><td>15</td><td>proven precedent</td></tr>
-    <tr><td>13</td><td>PPG via camera/flash</td><td>Body/biometric</td><td>10</td><td>partial</td></tr>
-    <tr><td>14</td><td>ECG via watch/accessory</td><td>Body/biometric</td><td>10</td><td>partial</td></tr>
-    <tr><td>15</td><td>Human-body-communication touch channel</td><td>Device/hardware possession</td><td>10</td><td>partial</td></tr>
-    <tr><td>16</td><td>PIN / passphrase</td><td>Knowledge/secret</td><td>10</td><td>proven</td></tr>
-    <tr><td>17</td><td>Gait / motion pattern</td><td>Context/behavior/attestation</td><td>8</td><td>partial</td></tr>
-    <tr><td>18</td><td>Touch / typing dynamics (no content)</td><td>Context/behavior/attestation</td><td>8</td><td>partial</td></tr>
-    <tr><td>19</td><td>Bioimpedance / capacitive signature</td><td>Body/biometric</td><td>5</td><td>speculative</td></tr>
-    <tr><td>20</td><td>Coarse location/context, opt-in</td><td>Context/behavior/attestation</td><td>5</td><td>partial</td></tr>
-    <tr><td>21</td><td>EEG via accessory</td><td>Body/biometric</td><td>5</td><td>speculative</td></tr>
-  </tbody>
-</table>
-<p>Full decision — phone-first status, on-chain commitment form, independence,
-spoof/permanence, weakest-7 risk, and the 7-of-21 overwrite — in
-<a href="docs/21-VARIABLES-DECISION.md">docs/21-VARIABLES-DECISION.md</a>.
-Theory ranking in <a href="docs/THEORY-LIST.md">docs/THEORY-LIST.md</a>.</p>
+<section class="claims"><h2>Exact claims</h2>
+<p><strong>Not proven “impossible to lose.”</strong> That is the goal, not a result. Research prototype: unaudited, not deployed, not production-ready. Roster decision in progress.</p>
+<p><strong>Gmail/Google is never the root.</strong> Voice/speech do not count. <strong>Raw biometric never on-chain</strong> — commitments and attestation hashes only; templates stay on-device.</p></section>
 
-<h2>Status</h2>
-<p>Research prototype. Nothing deployed, no chain transaction made by this
-repository. Next steps before any deployment: finalize the roster with
-evidence per slot, longitudinal and presentation-attack testing, independent
-security review, legal/privacy review.</p>
+<details><summary>The 21 variables, ranked — ledger</summary>
+<table><thead><tr><th>#</th><th>Variable</th><th>Family</th><th>Weight</th><th>Proof tier</th></tr></thead><tbody><tr><td>1</td><td>Passkey / WebAuthn</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>30</td><td>proven</td></tr>
+<tr><td>2</td><td>Hardware security key</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>30</td><td>proven</td></tr>
+<tr><td>3</td><td>NFC secure-element tag</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>25</td><td>proven</td></tr>
+<tr><td>4</td><td>Guardian approval</td><td><span class="mark ctx" aria-hidden="true">▲</span> Context</td><td>25</td><td>proven pattern</td></tr>
+<tr><td>5</td><td>Face unlock attestation</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>20</td><td>proven · local unlock</td></tr>
+<tr><td>6</td><td>Fingerprint attestation</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>20</td><td>proven · local unlock</td></tr>
+<tr><td>7</td><td>Phone hardware attestation</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>20</td><td>proven</td></tr>
+<tr><td>8</td><td>Offline recovery code</td><td><span class="mark know" aria-hidden="true">■</span> Knowledge</td><td>20</td><td>proven</td></tr>
+<tr><td>9</td><td>Iris</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>15</td><td>partial</td></tr>
+<tr><td>10</td><td>Palm-vein</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>15</td><td>partial</td></tr>
+<tr><td>11</td><td>UWB ranging</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>15</td><td>proven · proximity</td></tr>
+<tr><td>12</td><td>Seal / signet tag</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>15</td><td>proven precedent</td></tr>
+<tr><td>13</td><td>PPG</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>10</td><td>partial</td></tr>
+<tr><td>14</td><td>ECG</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>10</td><td>partial</td></tr>
+<tr><td>15</td><td>Body-communication touch</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>10</td><td>partial</td></tr>
+<tr><td>16</td><td>PIN / passphrase</td><td><span class="mark know" aria-hidden="true">■</span> Knowledge</td><td>10</td><td>proven</td></tr>
+<tr><td>17</td><td>Gait / motion</td><td><span class="mark ctx" aria-hidden="true">▲</span> Context</td><td>8</td><td>partial</td></tr>
+<tr><td>18</td><td>Touch dynamics</td><td><span class="mark ctx" aria-hidden="true">▲</span> Context</td><td>8</td><td>partial</td></tr>
+<tr><td>19</td><td>Bioimpedance signature</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>5</td><td>speculative</td></tr>
+<tr><td>20</td><td>Coarse location (opt-in)</td><td><span class="mark ctx" aria-hidden="true">▲</span> Context</td><td>5</td><td>partial</td></tr>
+<tr><td>21</td><td>EEG</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>5</td><td>speculative</td></tr></tbody></table>
+<p>Full decision: <a href="docs/21-VARIABLES-DECISION.md">docs/21-VARIABLES-DECISION.md</a> · Theory ranking: <a href="docs/THEORY-LIST.md">docs/THEORY-LIST.md</a></p></details>
 
-<footer>
-  <p>Copyright &copy; 2026 Arshad Khalil Redd / DBPrecept. All rights reserved.
-  Proprietary — viewing this page grants no license. Permission requests via
-  dbprecept.us.</p>
-</footer>
-
-</body>
-</html>
+<footer><p>Sealed like a signet. Kept like a ledger.</p>
+<p>Copyright © 2026 Arshad Khalil Redd / DBPrecept. All rights reserved. Proprietary — viewing this page grants no license.</p></footer>
+</main></body></html>
