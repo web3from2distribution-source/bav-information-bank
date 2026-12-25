@@ -8,9 +8,12 @@
 // enrollment, all 3 required, no substitutes (verifyLogin). Knowledge
 // (recovery code/PIN) is recovery-only, never login; login index 2 maps
 // to Family.ContextBehaviorAttestation (enum 3), skipping Knowledge (2).
-// RECOVERY only: 21-variable pool (8+7+2+4, all 4 families), >=7 distinct, weighted +
-// cross-minimums gate (>=1 hardware, >=1 liveness, >=3 families);
-// weakest-7 cannot pass. Recovery execution clears the login set.
+// RECOVERY only: ANY 7 distinct enrolled/live of 21 mount to recover.
+// Weight/families/hardware/liveness are advisory scoring in the event,
+// never blocking. Weakest-7 CAN pass -- risk labeled plain in docs/site.
+// Recovery execution clears the login set.
+// PRICING: first GB free, then triple $0.05 = $0.15/GB/month (15 cents),
+// designed PQ-safe/recoverable; NOT proven always recoverable. Unaudited.
 // UNAUDITED REFERENCE ONLY. NOT DEPLOYED. Commitments/attestations only:
 // never store raw biometric, template, signal, or identity data on-chain.
 pragma solidity ^0.8.24;
@@ -23,7 +26,7 @@ contract BavibRecoveryRegistry {
     uint8 public constant TOTAL_SLOTS = 21;
     uint8 public constant MIN_PRESENTED = 7; // 7-of-21
     address public immutable owner;
-    uint16 public immutable thresholdWeight;
+    uint16 public immutable advisoryThresholdWeight; // advisory only
     uint64 public immutable delaySeconds;
     mapping(bytes32 => Enrollment) public enrollments; // slotIdHash => enrollment
     mapping(bytes32 => Proposal) public proposals;
@@ -34,16 +37,25 @@ contract BavibRecoveryRegistry {
     event Enrolled(bytes32 indexed slotIdHash, bytes32 commitment, uint16 weight);
     event Revoked(bytes32 indexed slotIdHash);
     event RecoveryProposed(bytes32 indexed proposalId, uint16 totalWeight, uint64 executeAfter);
+    event RecoveryAdvisory(bytes32 indexed proposalId, uint16 advisoryWeight, uint16 advisoryThreshold, uint8 familyCount, bool hasHardware, bool hasLiveness);
+    uint16 public constant BASE_PRICE_CENTS_PER_GB_MONTH = 5; // $0.05 existing
+    uint16 public constant PRICE_CENTS_PER_GB_MONTH = 15; // triple: $0.15
+    uint16 public constant FREE_GB = 1; // first GB free (existing design)
+    /// Monthly price in USD cents: first GB free, then 15 cents/GB.
+    function quoteMonthlyCents(uint256 gigabytes) external pure returns (uint256) {
+        if (gigabytes <= FREE_GB) return 0;
+        return (gigabytes - FREE_GB) * PRICE_CENTS_PER_GB_MONTH;
+    }
     event RecoveryCancelled(bytes32 indexed proposalId);
     event RecoveryExecuted(bytes32 indexed proposalId);
 
     error NotOwner(); error AlreadyEnrolled(); error BadWeight();
-    error ThresholdNotMet(); error CrossMinimumsNotMet(); error DelayNotElapsed();
+     error DelayNotElapsed();
     error Expired(); error NoPending(); error DuplicateSlot(); error RevokedSlot(); error CountNotMet();
     error LoginFamilyMismatch(); error LoginAlreadyChosen(); error NoLoginSet();
 
     constructor(uint16 threshold_, uint64 delay_) {
-        owner = msg.sender; thresholdWeight = threshold_; delaySeconds = delay_;
+        owner = msg.sender; advisoryThresholdWeight = threshold_; delaySeconds = delay_;
     }
     modifier onlyOwner() { if (msg.sender != owner) revert NotOwner(); _; }
 
@@ -99,8 +111,8 @@ contract BavibRecoveryRegistry {
         }
         uint8 fams; uint8 m = famMask;
         while (m != 0) { fams += m & 1; m >>= 1; }
-        if (total < thresholdWeight) revert ThresholdNotMet();
-        if (!hw || !live || fams < 3) revert CrossMinimumsNotMet(); // >=3 of 4 families
+        // Plain any-7 gate: total/fams/hw/live are advisory scoring only.
+        emit RecoveryAdvisory(proposalId, total, advisoryThresholdWeight, fams, hw, live);
         uint64 execAfter = uint64(block.timestamp) + delaySeconds;
         proposals[proposalId] = Proposal(execAfter, uint64(block.timestamp) + 7 days,
             total, true, keccak256(abi.encode(slotIdHashes)));
