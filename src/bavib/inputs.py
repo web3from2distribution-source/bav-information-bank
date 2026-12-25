@@ -1,0 +1,83 @@
+"""21 options from 4 families of data types (Mr. Redd ruling), 7-of-21.
+Families: body_biometric (8), device_hardware_possession (7),
+knowledge_secret (2), context_behavior_attestation (4) = 21.
+Each slot belongs to exactly one family. Extensible/configurable; roster unproven.
+Proof tiers: proven / partial / speculative. Voice/speech excluded by design.
+Adapters are stubs: they return an attestation HASH placeholder interface only;
+real sensing stays on-device and raw data never leaves it."""
+from __future__ import annotations
+from dataclasses import dataclass
+import hashlib
+
+FAMILIES = {
+    "body_biometric": "Body / biometric — traits and body signals sensed on-device; presence/liveness signal, not a secret, cannot rotate.",
+    "device_hardware_possession": "Device / hardware possession — something held: secure element, key, tag, attested device.",
+    "knowledge_secret": "Knowledge / secret — something known or kept offline: PIN/passphrase, recovery code (hash only).",
+    "context_behavior_attestation": "Context / behavior / attestation — how/where acting, or another party attesting: gait, touch, coarse context, guardian.",
+}
+FAMILY_COUNTS = {"body_biometric": 8, "device_hardware_possession": 7,
+                 "knowledge_secret": 2, "context_behavior_attestation": 4}
+# Legacy alias: category now means family (exactly one per slot).
+CATEGORIES = set(FAMILIES)
+
+@dataclass(frozen=True)
+class InputSlot:
+    slot_id: str
+    name: str
+    family: str            # exactly one of FAMILIES (4 families, counts sum to 21)
+    phone_first: bool
+    proof_tier: str        # proven|partial|speculative
+    default_weight: int
+    on_chain: str          # what is recorded: always commitment/attestation hash
+    note: str
+    is_hardware: bool = False   # hardware cross-minimum (subset of device family)
+    is_liveness: bool = False   # liveness cross-minimum (subset of body family)
+    @property
+    def category(self) -> str:  # legacy alias = family
+        return self.family
+
+SLOTS: tuple[InputSlot, ...] = (
+    InputSlot("passkey_webauthn","Passkey / WebAuthn (device-bound)","device_hardware_possession",True,"proven",30,"attestation hash","Biometric unlock stays on device; phishing-resistant.",True,False),
+    InputSlot("face_unlock_attest","Face unlock attestation","body_biometric",True,"proven",20,"attestation hash","Local unlock only; trait is not a secret.",False,True),
+    InputSlot("finger_unlock_attest","Fingerprint unlock attestation","body_biometric",True,"proven",20,"attestation hash","Local unlock only; worn-print failure path required.",False,True),
+    InputSlot("nfc_tag","NFC secure-element tag (challenge-response)","device_hardware_possession",True,"proven",25,"commitment hash","UID alone copyable; requires secure element.",False,False),
+    InputSlot("uwb_proximity","UWB secure ranging proximity","device_hardware_possession",True,"proven",15,"attestation hash","Proximity, not identity.",False,False),
+    InputSlot("hardware_key","External hardware security key","device_hardware_possession",False,"proven",30,"attestation hash","Strong possession; loss path required.",True,False),
+    InputSlot("device_attestation","Phone hardware attestation (TEE/SE)","device_hardware_possession",True,"proven",20,"attestation hash","Proves genuine device class, not person.",False,False),
+    InputSlot("ppg_camera","PPG via camera/flash","body_biometric",True,"partial",10,"commitment hash","Lab-distinctive; longitudinal collapse measured.",False,True),
+    InputSlot("gait_motion","Gait / motion pattern","context_behavior_attestation",True,"partial",8,"commitment hash","Context-dependent; injury changes it.",False,False),
+    InputSlot("touch_dynamics","Touch / typing dynamics (no content)","context_behavior_attestation",True,"partial",8,"commitment hash","No typed content recorded, ever.",False,False),
+    InputSlot("ecg_accessory","ECG via watch/accessory","body_biometric",False,"partial",10,"commitment hash","Replay spoof proven; liveness required.",False,True),
+    InputSlot("iris_where_present","Iris where hardware exists","body_biometric",True,"partial",15,"attestation hash","Device-dependent availability.",False,True),
+    InputSlot("palm_vein_accessory","Palm-vein via accessory","body_biometric",False,"partial",15,"commitment hash","Accessory-dependent; template stays local.",False,True),
+    InputSlot("bioimpedance","Bioimpedance / capacitive signature","body_biometric",True,"speculative",5,"commitment hash","Small-N research; must not carry recovery.",False,False),
+    InputSlot("hbc_touch","Human-body-communication touch channel","device_hardware_possession",False,"partial",10,"attestation hash","Transport only; leakage measured, encrypt.",False,False),
+    InputSlot("seal_tag_qr","Physical seal/signet tag (NFC/QR read)","device_hardware_possession",True,"proven",15,"commitment hash","Ancient-seal precedent; copyable if QR-only.",False,False),
+    InputSlot("guardian_approval","Guardian approval (delayed, cancellable)","context_behavior_attestation",True,"proven",25,"attestation hash","Social recovery; collusion/coercion risk.",False,False),
+    InputSlot("recovery_code_hash","Offline recovery code (hash only)","knowledge_secret",True,"proven",20,"commitment hash","Paper/offline; loss/theft path required.",False,False),
+    InputSlot("pin_knowledge","PIN / passphrase knowledge factor","knowledge_secret",True,"proven",10,"commitment hash","Rate-limited; never sole factor.",False,False),
+    InputSlot("location_context","Coarse location/context signal","context_behavior_attestation",True,"partial",5,"commitment hash","Weak, privacy-sensitive; coarse only, opt-in.",False,False),
+    InputSlot("eeg_accessory","EEG via accessory","body_biometric",False,"speculative",5,"commitment hash","Lab only; permanence weak.",False,True),
+)
+assert len(SLOTS) == 21
+assert sum(FAMILY_COUNTS.values()) == 21
+assert {f: sum(1 for s in SLOTS if s.family == f) for f in FAMILIES} == FAMILY_COUNTS
+BY_ID = {s.slot_id: s for s in SLOTS}
+EXCLUDED = {"voice", "speech", "voiceprint", "speaker_recognition"}
+
+def validate_slot_id(slot_id: str) -> InputSlot:
+    if slot_id.lower() in EXCLUDED or "voice" in slot_id.lower() or "speech" in slot_id.lower():
+        raise ValueError("voice/speech do not count in BAVIB")
+    if slot_id not in BY_ID:
+        raise ValueError(f"unknown slot: {slot_id} (roster extensible via config, not ad hoc)")
+    return BY_ID[slot_id]
+
+class AdapterStub:
+    """Phone-first adapter interface. Real adapter: sense on-device, match
+    locally, return ONLY an attestation hash. Raw data never returns."""
+    def __init__(self, slot_id: str):
+        self.slot = validate_slot_id(slot_id)
+    def attest(self, local_match_token: str) -> str:
+        if not local_match_token:
+            raise ValueError("local match required before attestation")
+        return hashlib.sha256(f"BAVIB-ATTEST\x00{self.slot.slot_id}\x00{local_match_token}".encode()).hexdigest()
