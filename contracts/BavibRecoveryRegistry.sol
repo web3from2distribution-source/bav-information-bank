@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-Proprietary
 // Copyright (c) 2026 Arshad Khalil Redd / DBPrecept. All rights reserved.
 // No use/copy/distribute/deploy without written permission. See ../LICENSE.
-// LOGIN vs RECOVERY separated (Mr. Redd, word for word): "so 4 things to
-// login, 1 from each data family. But the 21 variables arent for the login
-// or the security factors. they are for the possibility of recovery."
-// LOGIN: exactly 4, 1 per family (Body/Device/Knowledge/Context), chosen
-// at enrollment, all 4 required, no substitutes (verifyLogin).
-// RECOVERY only: 21-variable pool (8+7+2+4), >=7 distinct, weighted +
+// LOGIN vs RECOVERY separated (Mr. Redd, word for word): "3 to enter, 7
+// to recover out of 21"; "3 to enter: Body + Device + Context, Knowledge
+// recovery only".
+// LOGIN: exactly 3, 1 Body + 1 Device + 1 Context, chosen from the 21 at
+// enrollment, all 3 required, no substitutes (verifyLogin). Knowledge
+// (recovery code/PIN) is recovery-only, never login; login index 2 maps
+// to Family.ContextBehaviorAttestation (enum 3), skipping Knowledge (2).
+// RECOVERY only: 21-variable pool (8+7+2+4, all 4 families), >=7 distinct, weighted +
 // cross-minimums gate (>=1 hardware, >=1 liveness, >=3 families);
 // weakest-7 cannot pass. Recovery execution clears the login set.
 // UNAUDITED REFERENCE ONLY. NOT DEPLOYED. Commitments/attestations only:
@@ -25,7 +27,7 @@ contract BavibRecoveryRegistry {
     uint64 public immutable delaySeconds;
     mapping(bytes32 => Enrollment) public enrollments; // slotIdHash => enrollment
     mapping(bytes32 => Proposal) public proposals;
-    bytes32[4] public loginSet; // LOGIN: [Body, Device, Knowledge, Context]
+    bytes32[3] public loginSet; // LOGIN: [Body, Device, Context]; Knowledge recovery-only
     bool public loginSetChosen;
 
     event LoginSetChosen(bytes32 loginSetHash);
@@ -52,24 +54,25 @@ contract BavibRecoveryRegistry {
         enrollments[slotIdHash] = Enrollment(commitment, weight, family, isHardware, isLiveness, false, true);
         emit Enrolled(slotIdHash, commitment, weight);
     }
-    /// LOGIN: choose exactly 4, index = family (0 Body, 1 Device,
-    /// 2 Knowledge, 3 Context); each enrolled, live, family-matching.
-    function chooseLoginSet(bytes32[4] calldata slotIdHashes) external onlyOwner {
+    /// LOGIN: choose exactly 3: index 0 Body, 1 Device, 2 Context
+    /// (enum 3). Knowledge (enum 2) rejected: recovery-only, never login.
+    function chooseLoginSet(bytes32[3] calldata slotIdHashes) external onlyOwner {
         if (loginSetChosen) revert LoginAlreadyChosen();
-        for (uint i = 0; i < 4; i++) {
+        uint8[3] memory loginFamilies = [uint8(0), uint8(1), uint8(3)];
+        for (uint i = 0; i < 3; i++) {
             Enrollment storage e = enrollments[slotIdHashes[i]];
             if (!e.exists || e.revoked) revert RevokedSlot();
-            if (uint8(e.family) != i) revert LoginFamilyMismatch();
+            if (uint8(e.family) != loginFamilies[i]) revert LoginFamilyMismatch();
             loginSet[i] = slotIdHashes[i];
         }
         loginSetChosen = true;
         emit LoginSetChosen(keccak256(abi.encode(slotIdHashes)));
     }
-    /// LOGIN check: exactly the chosen 4, all live. No substitutes;
-    /// recovery variables do not log in. View only -- no login on-chain.
-    function verifyLogin(bytes32[4] calldata slotIdHashes) external view returns (bool) {
+    /// LOGIN check: exactly the chosen 3, all live. No substitutes;
+    /// Knowledge/recovery variables do not log in. View only.
+    function verifyLogin(bytes32[3] calldata slotIdHashes) external view returns (bool) {
         if (!loginSetChosen) revert NoLoginSet();
-        for (uint i = 0; i < 4; i++) {
+        for (uint i = 0; i < 3; i++) {
             if (slotIdHashes[i] != loginSet[i]) return false;
             Enrollment storage e = enrollments[slotIdHashes[i]];
             if (!e.exists || e.revoked) return false;
@@ -113,7 +116,7 @@ contract BavibRecoveryRegistry {
         if (block.timestamp < p.executeAfter) revert DelayNotElapsed();
         if (block.timestamp > p.expiresAt) { p.pending = false; revert Expired(); }
         p.pending = false;
-        loginSetChosen = false; // recovery resets login: choose fresh login 4
+        loginSetChosen = false; // recovery resets login: choose fresh login 3
         delete loginSet;
         emit RecoveryExecuted(proposalId);
         // NOTE: production must re-verify presented set/revocation at execution
