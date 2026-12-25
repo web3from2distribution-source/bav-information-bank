@@ -41,6 +41,17 @@ Full table, coverage, and unknowns: [docs/PRICING.md](docs/PRICING.md).
 Designed PQ-safe/recoverable — **NOT proven always recoverable /
 impossible to lose, unaudited. Margins unknown** (no invented costs).
 
+## Debit payments — minimal ledger
+
+Prepaid balance + bounded debit mandate (per-debit cap, total cap,
+expiry, revocable; no mandate, no debit) in
+`contracts/BavibDebitLedger.sol`, Python mirror `src/bavib/debit.py`.
+Blockchain ledger enforces/records mandates and debits for on-chain
+assets; it cannot pull from a bank account or card — ACH/card/RTP/
+FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
+[docs/DEBIT-PAYMENTS.md](docs/DEBIT-PAYMENTS.md).
+**Unaudited, not deployed, no real money.**
+
 ## Exact claims and limits — read first
 
 - **No absolute claim.** This is NOT "impossible to lose", NOT unhackable,
@@ -67,6 +78,9 @@ impossible to lose, unaudited. Margins unknown** (no invented costs).
 - `src/bavib/inputs.py` — 21-variable pool (4 families), login-set validation, adapters (stubs)
 - `src/bavib/commitments.py` — commitment hashing / chain-record format
 - `contracts/BavibRecoveryRegistry.sol` — on-chain mirror (reference, unaudited, not deployed)
+- `contracts/BavibDebitLedger.sol` — minimal debit ledger (reference, unaudited, not deployed)
+- `src/bavib/debit.py` — Python mirror tests execute
+- `docs/DEBIT-PAYMENTS.md` — debit rails research, mandate design, risks
 - `docs/PRICING.md` — $0.15/GB/month triple pricing, table, unknowns
 - `src/bavib/pricing.py` — quote code (first GB free, triple $0.05)
 - `docs/THEORY-LIST.md` — theories ranked by proof tier
