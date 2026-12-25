@@ -1,0 +1,92 @@
+import sys, unittest, hashlib
+sys.path.insert(0, "src")
+from bavib import Registry, SLOTS, AdapterStub, commitment, FAMILIES, FAMILY_COUNTS
+from bavib.commitments import ForbiddenDataError
+
+H = lambda s: hashlib.sha256(s.encode()).hexdigest()
+ACCT = H("account-1")
+
+GOOD7 = ["passkey_webauthn","face_unlock_attest","nfc_tag","guardian_approval",
+         "ppg_camera","finger_unlock_attest","device_attestation"]  # 7-of-21, weight 150
+def reg():
+    r = Registry(ACCT, threshold_weight=60, delay_seconds=100)
+    for sid in GOOD7 + ["recovery_code_hash","pin_knowledge","uwb_proximity"]:
+        r.enroll(sid, H("c-"+sid), now=1000)
+    return r
+
+class T(unittest.TestCase):
+    def test_21_slots_no_voice(self):
+        self.assertEqual(len(SLOTS), 21)
+        self.assertFalse(any("voice" in s.slot_id or "speech" in s.slot_id for s in SLOTS))
+    def test_4_families_counts_sum_21_exactly_one_each(self):
+        from collections import Counter
+        self.assertEqual(len(FAMILIES), 4)
+        self.assertEqual(FAMILY_COUNTS, {"body_biometric": 8,
+            "device_hardware_possession": 7, "knowledge_secret": 2,
+            "context_behavior_attestation": 4})
+        self.assertEqual(sum(FAMILY_COUNTS.values()), 21)
+        self.assertEqual(Counter(s.family for s in SLOTS), Counter(FAMILY_COUNTS))
+        self.assertTrue(all(s.family in FAMILIES for s in SLOTS))
+    def test_fewer_than_3_families_rejected_despite_weight_hw_live(self):
+        r = reg()  # body + device only = 2 families, weight 140, hw+live present
+        two_fam = ["passkey_webauthn","face_unlock_attest","finger_unlock_attest",
+                   "nfc_tag","device_attestation","ppg_camera","uwb_proximity"]
+        ev = r.evaluate(two_fam)
+        self.assertEqual(ev["family_count"], 2); self.assertTrue(ev["has_hardware"])
+        self.assertTrue(ev["has_liveness"]); self.assertGreaterEqual(ev["total_weight"], 60)
+        with self.assertRaises(ValueError): r.propose_recovery("2fam", two_fam, now=2)
+    def test_7_of_21_weighted_and_cross_minimums_pass(self):
+        r = reg()
+        p = r.propose_recovery("p1", GOOD7, now=2000)
+        self.assertEqual(p.total_weight, 150)
+        self.assertEqual(len(p.presented), 7)
+        with self.assertRaises(ValueError): r.execute_recovery("p1", now=2050)  # delay
+        self.assertEqual(r.execute_recovery("p1", now=2100).status, "executed")
+        with self.assertRaises(ValueError): r.execute_recovery("p1", now=2200)  # one-time
+    def test_fewer_than_7_rejected_even_at_high_weight(self):
+        r = reg()  # 3 slots, weight 75, cross-minimums met -- still not 7-of-21
+        with self.assertRaises(ValueError):
+            r.propose_recovery("few", ["passkey_webauthn","face_unlock_attest","nfc_tag"], now=2000)
+    def test_any7_weakest_rejected_by_weight(self):
+        r = Registry(ACCT, threshold_weight=60, delay_seconds=0)
+        for sid in ["ppg_camera","gait_motion","touch_dynamics","bioimpedance","location_context","eeg_accessory","uwb_proximity"]:
+            r.enroll(sid, H(sid), now=1)
+        with self.assertRaises(ValueError):  # 7 slots but weight 56, no hardware
+            r.propose_recovery("w", ["ppg_camera","gait_motion","touch_dynamics","bioimpedance","location_context","eeg_accessory","uwb_proximity"], now=2)
+    def test_no_hardware_or_no_liveness_rejected(self):
+        r = reg()
+        with self.assertRaises(ValueError):  # 7 slots, weight>=60, no hardware
+            r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","recovery_code_hash"], now=2)
+        with self.assertRaises(ValueError):  # 7 slots, weight>=60, no liveness
+            r.propose_recovery("y", ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","recovery_code_hash","pin_knowledge","uwb_proximity"], now=2)
+    def test_raw_and_voice_and_gmail_rejected(self):
+        r = reg()
+        with self.assertRaises(ForbiddenDataError):
+            r.enroll("uwb_proximity", H("u"), payload={"raw_biometric": "x"})
+        with self.assertRaises(ValueError): r.enroll("voiceprint", H("v"))
+        with self.assertRaises(ForbiddenDataError):
+            r.propose_recovery("g", GOOD7, payload={"gmail": "a@b.c"})
+        with self.assertRaises(ValueError): r.enroll("uwb_proximity", "not-a-hash")
+    def test_duplicate_revoke_cancel_expiry(self):
+        r = reg()
+        with self.assertRaises(ValueError): r.enroll("nfc_tag", H("again"))
+        with self.assertRaises(ValueError):
+            r.propose_recovery("d", GOOD7 + ["passkey_webauthn"], now=2)
+        r.propose_recovery("c", GOOD7, now=2000)
+        r.cancel_recovery("c", now=2001)
+        with self.assertRaises(ValueError): r.execute_recovery("c", now=9999)
+        r.propose_recovery("e", GOOD7, now=2000)
+        r.revoke("nfc_tag", now=2001)  # revocation during delay blocks execution
+        with self.assertRaises(ValueError): r.execute_recovery("e", now=2100)
+    def test_commitment_and_adapter_hash_only(self):
+        c = commitment("bavib", "passkey_webauthn", H("salt"), H("attest"))
+        self.assertEqual(len(c), 64)
+        self.assertEqual(len(AdapterStub("face_unlock_attest").attest("local-ok")), 64)
+        with self.assertRaises(ValueError): AdapterStub("speech")
+    def test_chain_events_hash_only(self):
+        r = reg(); r.propose_recovery("p", GOOD7, now=2000)
+        for e in r.events:
+            self.assertEqual(set(e), {"v","event","account","commitment","ts","record_hash"})
+
+if __name__ == "__main__":
+    unittest.main()
