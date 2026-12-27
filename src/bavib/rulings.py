@@ -21,3 +21,6 @@ def normal_recovery(idn,proofs):
 def override_ready(start,now,sid,vid,body,cancelled=False):
  return bool(sid and vid and body>=2 and not cancelled and now>=start+OVERRIDE_DELAY)
 SESSION_CAN_SPEND=False;METAMASK_CAN_SIGN_OR_RECOVER=False;ISOLATION_BLOCKS_RECOVERY=False;RECOVERY_CORE_LAPSES=False
+
+# 39A-48A content: paired WOTS+wallet+NFT, neither unlocks other; 41A opaque encrypted chunked resumable no whitelist; 42C no preview download only label type only; 43A per-account dedupe only no cross-user leak; 44A versions trash/restore export anytime deletion final after trash sharing bounded permit; 45A quotas/rate uploader liability no scanning legal process only export preserved; 37A/47A no admin operator cannot pause/cancel/rotate; 38A/46A/48A exact claims deployed truth NOT_DEPLOYED model evidence only.
+PREVIEW_ALLOWED=False;DOWNLOAD_ONLY=True;GLOBAL_DEDUPE=False;PER_ACCOUNT_DEDUPE=True;SCANS_ENCRYPTED=False;OPERATOR_CAN_PAUSE=False

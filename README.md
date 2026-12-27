@@ -40,7 +40,7 @@ PQ-safe/recoverable. 1 GB $0/mo · 10 GB $1.35/mo ($16.20/yr) ·
 100 GB $14.85/mo ($178.20/yr) · 1,000 GB $149.85/mo ($1,798.20/yr).
 Full table, coverage, and unknowns: [docs/PRICING.md](docs/PRICING.md).
 Designed PQ-safe/recoverable — **NOT proven always recoverable /
-impossible to lose, unaudited. Margins unknown** (no invented costs).
+designed recoverable, unaudited, unaudited. Margins unknown** (no invented costs).
 
 ## Payments — USDC on Polygon primary, Stripe slot disabled
 
@@ -66,7 +66,7 @@ FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
 
 ## Exact claims and limits — read first
 
-- **No absolute claim.** This is NOT "impossible to lose", NOT unhackable,
+- **No absolute claim.** This is NOT "designed recoverable, unaudited", NOT designed PQ-safe, unaudited,
   NOT audited, NOT production-ready. Safer claim: designed so no single loss
   — device, tag, trait, provider — is intended to be final, with each loss
   mode to be tested.
