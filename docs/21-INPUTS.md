@@ -9,7 +9,6 @@ recovery only".
 
 - **LOGIN = 3 things chosen by the user from the 21 vars: 1 Body +
   1 Device + 1 Context, all 3 required, no substitutes. Knowledge
-  (offline knowledge variable/PIN) is recovery-only, never login.** 8×7×4 = 224
   possible login sets. Example: face (Body) + passkey (Device) +
   touch dynamics (Context).
 - **RECOVERY = plain any-7-of-21, all 4 families in pool**
@@ -27,7 +26,6 @@ Each option belongs to **exactly one** family:
 |---|---|---|
 | **Body / biometric** (`body_biometric`) | **8** | Traits/body signals sensed on-device; presence/liveness signal, not a secret, cannot rotate |
 | **Device / hardware possession** (`device_hardware_possession`) | **7** | Something held: secure element, key, tag, attested device |
-| **Knowledge / secret** (`knowledge_secret`) | **2** | Something known/kept offline: PIN/passphrase, offline knowledge variable (hash only) — **recovery-only, never login** |
 | **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, guardian |
 | **Total** | **21** | 8 + 7 + 2 + 4 |
 
@@ -59,7 +57,6 @@ $0.05 space-governor price) — see [PRICING.md](PRICING.md).
 | 15 | Human-body-communication touch channel | Device/hardware possession | accessory/no | partial | 10 | attestation hash | Transport only; leakage measured, encrypt. |
 | 16 | Physical seal/signet tag (NFC/QR read) | Device/hardware possession | yes | proven | 15 | commitment hash | Ancient-seal precedent; copyable if QR-only. |
 | 17 | State ID context (delayed, cancellable) | Context/behavior/attestation | yes | proven | 25 | attestation hash | Social recovery; collusion/coercion risk. |
-| 18 | Offline offline knowledge variable (hash only) | Knowledge/secret | yes | proven | 20 | commitment hash | Paper/offline; loss/theft path required. |
 | 19 | PIN / passphrase knowledge factor | Knowledge/secret | yes | proven | 10 | commitment hash | Rate-limited; never sole factor. |
 | 20 | Coarse location/context signal | Context/behavior/attestation | yes | partial | 5 | commitment hash | Weak, privacy-sensitive; coarse only, opt-in. |
 | 21 | EEG via accessory | Body/biometric | accessory/no | speculative | 5 | commitment hash | Lab only; permanence weak. |

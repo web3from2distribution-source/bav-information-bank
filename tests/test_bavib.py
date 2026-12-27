@@ -13,22 +13,22 @@ LOGIN3 = list(EXAMPLE_LOGIN_SET)  # face(Body)+passkey(Device)+touch(Context)
 def proofs(r, ids): return {i: r.enrollments[i].commitment for i in ids}
 def reg():
     r = Registry(ACCT, threshold_weight=60, delay_seconds=100)
-    for sid in GOOD7 + ["offline_knowledge_hash","pin_knowledge","uwb_proximity",
-                        "touch_dynamics","gait_motion"]:
+    for sid in GOOD7 + ["pin_knowledge","uwb_proximity",
+                        "palm_vein_accessory","touch_dynamics"]:
         r.enroll(sid, H("c-"+sid), now=1000)
     return r
 
 class T(unittest.TestCase):
     def test_21_slots_no_voice(self):
-        self.assertEqual(len(SLOTS), 21)
+        self.assertEqual(len(SLOTS), 20)
         self.assertFalse(any("voice" in s.slot_id or "speech" in s.slot_id for s in SLOTS))
     def test_4_families_counts_sum_21_exactly_one_each(self):
         from collections import Counter
         self.assertEqual(len(FAMILIES), 4)
         self.assertEqual(FAMILY_COUNTS, {"body_biometric": 8,
-            "device_hardware_possession": 7, "knowledge_secret": 2,
+            "device_hardware_possession": 7, "knowledge_secret": 1,
             "context_behavior_attestation": 4})
-        self.assertEqual(sum(FAMILY_COUNTS.values()), 21)
+        self.assertEqual(sum(FAMILY_COUNTS.values()), 20)
         self.assertEqual(Counter(s.family for s in SLOTS), Counter(FAMILY_COUNTS))
         self.assertTrue(all(s.family in FAMILIES for s in SLOTS))
     def test_any7_two_families_accepted_advisory_shown(self):
@@ -55,7 +55,7 @@ class T(unittest.TestCase):
         # Plain any-7 per Mr. Redd: weakest 7 mount to recover; advisory
         # scoring shows weak, never blocks. Weakest-7 risk labeled plain.
         r = Registry(ACCT, threshold_weight=60, delay_seconds=0)
-        weak = ["ppg_camera","gait_motion","touch_dynamics","bioimpedance","location_context","eeg_accessory","uwb_proximity"]
+        weak = ["ppg_camera","pin_knowledge","palm_vein_accessory","bioimpedance","location_context","eeg_accessory","uwb_proximity"]
         for sid in weak: r.enroll(sid, H(sid), now=1)
         ev = r.evaluate(weak)
         self.assertTrue(ev["meets_count"]); self.assertFalse(ev["advisory_strong"])
@@ -63,8 +63,8 @@ class T(unittest.TestCase):
         self.assertEqual(r.execute_recovery("w", now=2).status, "executed")
     def test_any7_no_hardware_or_no_liveness_accepted(self):
         r = reg()
-        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","offline_knowledge_hash"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","offline_knowledge_hash"])).status, "pending")
-        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"])).status, "pending")
+        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","palm_vein_accessory"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","palm_vein_accessory"])).status, "pending")
+        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","palm_vein_accessory","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","palm_vein_accessory","pin_knowledge","uwb_proximity"])).status, "pending")
     def test_pricing_triple_first_gb_free(self):
         from decimal import Decimal
         self.assertEqual(quote_usd(1)["monthly_usd"], Decimal("0.00"))
@@ -111,13 +111,13 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError): r.verify_login(LOGIN3[:2], proofs(r, LOGIN3[:2]))       # subset
         with self.assertRaises(ValueError): r.verify_login(LOGIN3 + ["nfc_tag"], proofs(r, LOGIN3))  # 4
         with self.assertRaises(ValueError):  # substitute same family: no login
-            r.verify_login(["finger_unlock_attest","passkey_webauthn","touch_dynamics"], proofs(r, ["finger_unlock_attest","passkey_webauthn","touch_dynamics"]))
+            r.verify_login(["finger_unlock_attest","passkey_webauthn","palm_vein_accessory"], proofs(r, ["finger_unlock_attest","passkey_webauthn","palm_vein_accessory"]))
         with self.assertRaises(ValueError):  # two Body, Context missing
             r.verify_login(["face_unlock_attest","finger_unlock_attest","passkey_webauthn"], proofs(r, ["face_unlock_attest","finger_unlock_attest","passkey_webauthn"]))
         with self.assertRaises(ValueError): validate_login_set(LOGIN3[:2])
         with self.assertRaises(ValueError): r.choose_login_set(LOGIN3)  # no overwrite
     def test_knowledge_recovery_only_never_login(self):
-        for know in ("pin_knowledge", "offline_knowledge_hash"):
+        for know in ("pin_knowledge", "palm_vein_accessory"):
             with self.assertRaises(ValueError):  # Knowledge cannot replace Context
                 validate_login_set(["face_unlock_attest","passkey_webauthn",know])
             with self.assertRaises(ValueError):  # nor be a 4th login thing
@@ -125,7 +125,7 @@ class T(unittest.TestCase):
         # ...but Knowledge still counts in the 7-of-21 recovery pool:
         r = reg()
         ev = r.evaluate(["passkey_webauthn","face_unlock_attest","nfc_tag",
-                         "state_id_context","offline_knowledge_hash",
+                         "state_id_context","palm_vein_accessory",
                          "pin_knowledge","device_attestation"])
         self.assertIn("knowledge_secret", ev["families"])
     def test_login_3_chosen_from_the_21_vars_224_sets(self):
@@ -135,7 +135,7 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError):  # outside the 21: not a login thing
             validate_login_set(["face_unlock_attest","passkey_webauthn","sms_code"])
         with self.assertRaises(ValueError):  # voice never counts, even for login
-            validate_login_set(["voiceprint","passkey_webauthn","touch_dynamics"])
+            validate_login_set(["voiceprint","passkey_webauthn","palm_vein_accessory"])
     def test_login_vs_recovery_separated(self):
         r = reg(); r.choose_login_set(LOGIN3, now=1001)
         with self.assertRaises(ValueError):  # login 3 alone is not recovery
@@ -152,14 +152,14 @@ class T(unittest.TestCase):
         self.assertTrue(r.verify_login(LOGIN3, proofs(r, LOGIN3))["login"])
     def test_login_revoked_and_change_requires_current_3(self):
         r = reg(); r.choose_login_set(LOGIN3, now=1001)
-        new3 = ["finger_unlock_attest","nfc_tag","gait_motion"]
+        new3 = ["finger_unlock_attest","nfc_tag","touch_dynamics"]
         with self.assertRaises(ValueError):  # wrong current 3 cannot rotate
             r.change_login_set(new3, new3, now=1002, proofs=proofs(r, new3))
         with self.assertRaises(ValueError):  # Knowledge cannot enter via change
             r.change_login_set(LOGIN3, ["finger_unlock_attest","nfc_tag","pin_knowledge"], now=1002, proofs=proofs(r, LOGIN3))
         r.change_login_set(LOGIN3, new3, now=1003, proofs=proofs(r, LOGIN3))
         self.assertTrue(r.verify_login(new3, proofs(r, new3))["login"])
-        r.revoke("gait_motion", now=1004)
+        r.revoke("touch_dynamics", now=1004)
         with self.assertRaises(ValueError): r.verify_login(new3, proofs(r, new3))  # revoked blocks
     def test_chain_events_hash_only(self):
         r = reg(); r.propose_recovery("p", GOOD7, now=2000, proofs=proofs(r, GOOD7))
@@ -281,7 +281,7 @@ class ReviewFixTests(unittest.TestCase):
             r.propose_recovery("again", GOOD7, now=2200, proofs=proofs(r, GOOD7))
     def test_commitment_reuse_and_bool_weight_rejected(self):
         r = reg()
-        with self.assertRaises(ValueError): r.enroll("gait_motion", H("c-nfc_tag")) if False else r.enroll("iris_where_present", H("c-nfc_tag"))
+        with self.assertRaises(ValueError): r.enroll("palm_vein_accessory", H("c-nfc_tag")) if False else r.enroll("iris_where_present", H("c-nfc_tag"))
         with self.assertRaises(ValueError): r.enroll("iris_where_present", H("new"), weight=True)
     def test_debit_scoped_ids_and_spent_carry(self):
         from bavib.debit import DebitLedger

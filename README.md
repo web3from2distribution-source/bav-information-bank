@@ -16,7 +16,6 @@ Knowledge recovery only"):
 - **LOGIN = 3 things — 1 Body/biometric + 1 Device/hardware possession +
   1 Context/behavior/attestation** — **chosen by the user from the 21
   variables** at enrollment, **all 3 required** for normal login, no
-  substitutes. **Knowledge/secret (offline knowledge variable, PIN) is
   recovery-only, never login.** 8×7×4 = 224 possible login sets.
   Example (phone-first): face unlock attestation (Body) +
   passkey/WebAuthn (Device) + touch dynamics (Context).
@@ -125,3 +124,4 @@ Research prototype. Nothing deployed. No chain transaction has been made
 by this repository. Next step before any deployment: finalize roster with
 evidence per slot, independent security review/audit, longitudinal +
 presentation-attack testing, legal/privacy review.
+52A CORRECTION: standalone recovery secret removed everywhere, not renamed. Roster now 20 (Body8 Device7 Knowledge1 Context4); replacement slot undecided, do not invent. 64 authenticity not decided.

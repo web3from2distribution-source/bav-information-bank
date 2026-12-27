@@ -4,7 +4,7 @@ Context, Knowledge recovery only".
 LOGIN: exactly 3 things, 1 Body + 1 Device + 1 Context, user-chosen at
 enrollment FROM THE 21 VARIABLES, ALL 3 required, no substitutes -- a
 different slot from the same family does not log in; that path is recovery.
-Knowledge (offline knowledge variable/PIN) is recovery-only, never login.
+Knowledge (PIN) is recovery-only, never login.
 RECOVERY only: ANY 7 distinct enrolled/live variables of the 21 mount to
 recover (Mr. Redd: "any of the 21 can be conclude to mount to 7 varioables
 in order to recover the account"). Weighted total, family count, hardware

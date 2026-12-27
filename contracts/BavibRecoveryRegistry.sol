@@ -6,7 +6,6 @@
 // recovery only".
 // LOGIN: exactly 3, 1 Body + 1 Device + 1 Context, chosen from the 21 at
 // enrollment, all 3 required, no substitutes (verifyLogin). Knowledge
-// (offline knowledge variable/PIN) is recovery-only, never login; login index 2 maps
 // to Family.ContextBehaviorAttestation (enum 3), skipping Knowledge (2).
 // RECOVERY only: ANY 7 distinct enrolled/live of 21 mount to recover.
 // Weight/families/hardware/liveness are advisory scoring in the event,
