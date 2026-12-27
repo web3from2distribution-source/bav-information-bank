@@ -19,7 +19,7 @@ EXCLUDED_PREFIXES = ("packs/",)
 
 def tracked_source_files() -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        ["git", "ls-files", "--cached", "-z"],
         cwd=ROOT,
         check=True,
         capture_output=True,

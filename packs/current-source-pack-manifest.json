@@ -159,7 +159,7 @@
     },
     {
       "path": "tools/source_pack.py",
-      "sha256": "6053db7757bbea9f9441c759cac081ef1eb67732cfab6cf96d2d7e81c3906d1b"
+      "sha256": "8f8465c328bf63c1ec300632094ddebd18c0397b760718a89a60cd53ce067b17"
     }
   ],
   "format": "bavib-current-source-pack-v1",
