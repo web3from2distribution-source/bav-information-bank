@@ -1,0 +1,20 @@
+name: proof
+# NOT_DEPLOYED: tests/invariants/mutants only. No deploy/gas/signing/release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest
+      - run: python -m pytest -q tests/test_rulings_65c_77a.py
+      - run: PYTHONPATH=src python -c "from bavib.invariants import assert_invariants; assert_invariants(); print('invariants ok')"
+      - run: python tools/mutant_check.py
