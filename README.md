@@ -124,4 +124,4 @@ Research prototype. Nothing deployed. No chain transaction has been made
 by this repository. Next step before any deployment: finalize roster with
 evidence per slot, independent security review/audit, longitudinal +
 presentation-attack testing, legal/privacy review.
-52A CORRECTION: standalone recovery secret removed everywhere, not renamed. Roster now 20 (Body8 Device7 Knowledge1 Context4); replacement slot undecided, do not invent. 64 authenticity not decided.
+52A CORRECTION: standalone recovery secret removed everywhere, not renamed. Roster now 20 (Body8 Device7 Knowledge1 Context4); replacement slot undecided, do not invent. 64A+B decided.
