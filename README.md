@@ -1,4 +1,4 @@
-> RULINGS 15-34/50/60 SUPERSEDE contrary below: any 7 incl 2 Body immediate, 72h override only, $0.45/GB/year exact src/bavib/rulings.py, enrollment before vault/funding/storage, MetaMask quick-open only, raw ID/video never on-chain. Open enrollment minimum/replacement delay/roster/verifier.
+> RULINGS 65C-77A SUPERSEDE contrary below (see docs/RULINGS-65C-77A.md; NOT_DEPLOYED): roster21 Body8 Device8 Knowledge1(PIN) Context4, second distinct hardware key, override-grade ID issuer-signed mobile ID/ePassport chip on-device (plastic scan weak Context only), storage round-up MB/$0.01 minimum/no refund/tax included/renewal prospective. Earlier rulings 15-34/50/60 also supersede contrary below: any 7 incl 2 Body immediate, 72h override only, $0.45/GB/year exact src/bavib/rulings.py, enrollment before vault/funding/storage, MetaMask quick-open only, raw ID/video never on-chain. Open enrollment minimum/replacement delay/roster/verifier.
 # BAV Information Bank
 
 Proprietary. All rights reserved. See [LICENSE](LICENSE). Public for
@@ -16,19 +16,19 @@ Knowledge recovery only"):
 - **LOGIN = 3 things — 1 Body/biometric + 1 Device/hardware possession +
   1 Context/behavior/attestation** — **chosen by the user from the 21
   variables** at enrollment, **all 3 required** for normal login, no
-  recovery-only, never login.** 8×7×4 = 224 possible login sets.
+  recovery-only, never login.** 8×8×4 = 256 possible login sets.
   Example (phone-first): face unlock attestation (Body) +
   passkey/WebAuthn (Device) + touch dynamics (Context).
 - **RECOVERY = the 21-variable pool, 7-of-21 possibility of recovery
   only** (all 4 families in the pool, Knowledge included there).
-  Pool: Body 8 + Device 7 + Knowledge 2 + Context 4 = 21, each option in
+  Pool: Body 8 + Device 8 + Knowledge 1 (PIN) + Context 4 = 21 (65C; Device includes a second distinct hardware key, same key cannot count twice), each option in
   exactly one family. **Recovery gate is plain any-7: any 7 distinct
   enrolled/live variables of the 21 mount to recover** (Mr. Redd: "any of
   the 21 can be conclude to mount to 7 varioables in order to recover the
   account"). Weighted total / family count / hardware / liveness are
   **advisory scoring shown, never blocking**. Delay+notice/cancellable
   remain. **Weakest-7 risk plain: the easiest 7 can recover** (weakest 7
-  weigh 51, advisory-weak). Executing recovery clears the login set; a
+  advisory-weak; exact weight to recompute under 65C/66A). Executing recovery clears the login set; a
   fresh login 3 is then chosen.
 
 ## Pricing — triple per GB
