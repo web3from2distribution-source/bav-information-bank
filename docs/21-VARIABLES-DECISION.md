@@ -1,8 +1,10 @@
-# 21 variables — decision for the recovery wallet
+# 21 variables — historical decision snapshot (superseded)
 
-Status: **decision in progress, roster not final.** Research prototype,
-unaudited, not deployed. This document decides a *recommended* roster so
-testing can start; it does not prove recovery works.
+This historical roster snapshot is **superseded by ruling 65C** for the
+current 21-slot composition and by rulings 25A/76 for pricing. It is not
+the current roster or price. Current slot details are in
+[`21-INPUTS.md`](21-INPUTS.md) and `src/bavib/inputs.py`. Research
+prototype, unaudited, NOT_DEPLOYED.
 
 Exact claims held throughout:
 
@@ -35,7 +37,7 @@ each in exactly one of 4 families (8+7+2+4=21, below).
   passkey/WebAuthn (Device) + touch dynamics (Context). Changing the
   login 3 requires proving the current login 3; executing recovery
   clears the login set and a fresh login 3 is chosen.
-  8x7x4 = 224 possible login sets.
+  8x8x4 = 256 possible login sets (current 65C roster).
 - **Enroll as many of the 21 as hardware allows** (priority order below);
   accessory/research slots substitute where a phone slot is absent.
 - **Recovery gate — plain any-7 (Mr. Redd ruling):** **any 7 distinct
@@ -48,10 +50,9 @@ each in exactly one of 4 families (8+7+2+4=21, below).
   slots (weight 51, advisory-weak) and **they recover** under plain any-7.
   Delay/notice/cancel + revocation are the remaining guards. Correlation
   (e.g. face+passkey on one stolen phone) is not modeled — named risk.
-- **Pricing (Mr. Redd ruling):** first GB free, then **$0.15/GB/month** —
-  triple the existing $0.05 space-governor price, because designed
-  PQ-safe/recoverable. Table/coverage/unknowns in
-  [PRICING.md](PRICING.md). Not proven always recoverable; margins unknown.
+- **Current pricing (25A/76):** **$0.45/GB/year**, round up to whole MB,
+  $0.01 minimum, tax included, no refund, renewal prospective. See
+  [PRICING.md](PRICING.md). This is not a recovery or margin claim.
 
 Weights match `src/bavib/inputs.py` exactly; no slot exceeds 30, so no
 single slot — or any pair — can reach 60 alone.
@@ -126,7 +127,8 @@ Prior public design: 6 body + 6 data, all 12 mandatory, 7-of-12 recovery.
 4. **Kept from prior design:** no server biometrics/templates, sealed-box
    local matching, quality-scored weight review (changes are noticed
    enrollment events, never silent), speculative slots capped at 5.
-   Space-governor price tripled to $0.15/GB/month, first GB free (PRICING.md).
+   Historical space-governor pricing is superseded; current pricing is
+   $0.45/GB/year (PRICING.md).
 
 ### Decisions flagged for Mr. Redd
 
@@ -134,7 +136,7 @@ Prior public design: 6 body + 6 data, all 12 mandatory, 7-of-12 recovery.
   (Body+Device+Context; Knowledge recovery-only), all required.
   Recovery = plain any-7-of-21, 4 families (8+7+2+4), advisory scoring
   never blocking + delay/notice, in code/tests/sim/contract. Pricing
-  $0.15/GB/month triple, first GB free (docs/PRICING.md).
+  $0.45/GB/year under rulings 25A/76 (docs/PRICING.md).
 - **D2 — Enrollment minimum:** how many of 21 must be enrolled before an
   account may hold value (recommend ≥12 enrolled, incl. ≥1 hardware and
   ≥1 liveness, so 7 remain presentable after losses)?

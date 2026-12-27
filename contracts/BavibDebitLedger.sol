@@ -6,8 +6,8 @@
 // BAV Information Bank — minimal debit ledger (reference only).
 // UNAUDITED. NOT DEPLOYED. NO REAL MONEY. Do not deploy as-is.
 //
-// What it does: prepaid balance + bounded debit mandate + storage debit
-// at $0.15/GB/month, first GB free (triple the $0.05 base). The blockchain
+// What it does: prepaid balance + bounded debit mandate + annual storage debit
+// at $0.45/GB/year. The blockchain
 // ledger records mandates, debits, and balances diligently; it cannot pull
 // from a bank account or card. Fiat debit (ACH/card) happens off-chain
 // through a licensed processor/bank, which may credit prepaid balance
@@ -37,9 +37,9 @@ interface IERC20 {
 }
 
 contract BavibDebitLedger {
-    // $0.15/GB/month = 150_000 micro-USD per GB = 150 per milli-GB.
-    uint256 public constant PRICE_MICRO_PER_MILLI_GB = 150;
-    uint256 public constant FREE_MILLI_GB = 1_000;
+    // $0.45/GB/year = 450 micro-USD per MB (milli-GB).
+    uint256 public constant PRICE_MICRO_PER_MILLI_GB_YEAR = 450;
+    uint256 public constant MINIMUM_ANNUAL_MICRO_USD = 10_000;
     uint256 public constant POLYGON_CHAIN_ID = 137;
     address public constant USDC_POLYGON =
         0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359;
@@ -121,10 +121,11 @@ contract BavibDebitLedger {
         owner = msg.sender;
     }
 
-    /// Monthly storage quote in micro-USD. First GB free.
-    function quoteMonthlyMicro(uint256 milliGb) public pure returns (uint256) {
-        if (milliGb <= FREE_MILLI_GB) return 0;
-        uint256 q = (milliGb - FREE_MILLI_GB) * PRICE_MICRO_PER_MILLI_GB; return q < 10_000 ? 10_000 : q; // ruling 76 minimum
+    /// Annual storage quote in micro-USD. Input is rounded-up MB (milli-GB).
+    function quoteAnnualMicro(uint256 milliGb) public pure returns (uint256) {
+        if (milliGb == 0) return 0;
+        uint256 q = milliGb * PRICE_MICRO_PER_MILLI_GB_YEAR;
+        return q < MINIMUM_ANNUAL_MICRO_USD ? MINIMUM_ANNUAL_MICRO_USD : q;
     }
 
     /// Payer tops up prepaid USDC balance. Requires prior ERC-20
@@ -178,7 +179,7 @@ contract BavibDebitLedger {
         emit MandateRevoked(msg.sender, m.spent);
     }
 
-    /// Operator (owner) debits one month of storage for a payer, only
+    /// Operator (owner) debits one year of storage for a payer, only
     /// inside the payer's mandate and prepaid balance. invoiceId is a
     /// unique idempotency key: the same invoice can never debit twice.
     function debitStorage(address payer, uint256 milliGb, bytes32 invoiceId)
@@ -186,7 +187,7 @@ contract BavibDebitLedger {
     {
         if (payer == address(0) || invoiceId == bytes32(0)) revert ZeroAddress();
         if (usedInvoice[payer][invoiceId]) revert DuplicateInvoice(invoiceId);
-        amount = quoteMonthlyMicro(milliGb);
+        amount = quoteAnnualMicro(milliGb);
         if (amount == 0) revert ZeroAmount(); // free tier needs no debit
         Mandate storage m = mandates[payer];
         if (!m.active) revert NoMandate();

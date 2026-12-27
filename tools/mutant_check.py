@@ -22,7 +22,7 @@ MUTANTS = [
     ("replay_ignored", "src/bavib/identity_proof.py", "if nonce_hash in self._consumed_nonce_hashes:", "if False and nonce_hash in self._consumed_nonce_hashes:"),
     ("raw_biometric_allowed", "src/bavib/identity_proof.py", "return bool(payload) and any", "return False and bool(payload) and any"),
     ("mb_round_down", "src/bavib/pricing.py", "rounding=ROUND_CEILING", "rounding=ROUND_HALF_UP"),
-    ("minimum_removed", "src/bavib/pricing.py", 'MINIMUM_MONTHLY_USD = Decimal("0.01")', 'MINIMUM_MONTHLY_USD = Decimal("0.00")'),
+    ("minimum_removed", "src/bavib/pricing.py", "MINIMUM_ANNUAL_MICRO_USD = 10_000", "MINIMUM_ANNUAL_MICRO_USD = 0"),
 ]
 
 

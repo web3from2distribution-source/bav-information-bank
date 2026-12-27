@@ -3,15 +3,15 @@
 Proprietary; see LICENSE. UNAUDITED, NOT DEPLOYED, NO REAL MONEY.
 Solidity compile is unrun where solc is unavailable; this mirror is what
 tests execute. Amounts are micro-USD (6-decimal stablecoin units).
-Storage: $0.15/GB/month, first GB free. Primary rail: USDC on
+Storage: $0.45/GB/year. Primary rail: USDC on
 Polygon (chain 137, 6 decimals) — see payments.py / docs/PAYMENTS.md.
 Stripe slot disabled placeholder until credentials (env names only).
 """
 from __future__ import annotations
 from dataclasses import dataclass, field
 
-PRICE_MICRO_PER_MILLI_GB = 150
-FREE_MILLI_GB = 1_000
+PRICE_MICRO_PER_MILLI_GB_YEAR = 450
+MINIMUM_ANNUAL_MICRO_USD = 10_000
 
 
 class DebitError(ValueError):
@@ -27,11 +27,13 @@ def _name(v, name):
         raise DebitError(f"{name} must be a non-empty string")
     return v
 
-def quote_monthly_micro(milli_gb: int) -> int:
+def quote_annual_micro(milli_gb: int) -> int:
     if isinstance(milli_gb, bool) or not isinstance(milli_gb, int) or milli_gb < 0:
         raise DebitError("milli_gb must be a non-negative int")
-    billable = max(milli_gb - FREE_MILLI_GB, 0) * PRICE_MICRO_PER_MILLI_GB
-    return max(billable, 10_000) if billable else 0  # ruling 76 minimum
+    if milli_gb == 0:
+        return 0
+    annual = milli_gb * PRICE_MICRO_PER_MILLI_GB_YEAR
+    return max(annual, MINIMUM_ANNUAL_MICRO_USD)
 
 
 @dataclass
@@ -119,7 +121,7 @@ class DebitLedger:
             raise DebitError("zero invoice")
         if (payer, invoice_id) in self.used_invoices:  # scoped per payer
             raise DebitError("duplicate invoice")
-        amount = quote_monthly_micro(milli_gb)
+        amount = quote_annual_micro(milli_gb)
         if amount == 0:
             raise DebitError("zero amount: free tier needs no debit")
         m = self.mandates.get(payer)

@@ -15,7 +15,8 @@ recovery only".
   (overwrites 6+6 / 7-of-12): **any 7 distinct enrolled/live variables
   mount to recover.** Weight/families/hardware/liveness are advisory
   scoring shown, never blocking. Delay+notice, cancellable, revocation
-  re-checked. **Weakest-7 risk plain: weakest 7 recomputed 46) CAN recover.**
+  re-checked. **Weakest-7 risk plain: weakest 7 recomputed at weight 46
+  CAN recover.**
 
 ## The 4 families (21 options, counts sum to 21)
 
@@ -25,17 +26,19 @@ Each option belongs to **exactly one** family:
 | Family | Count | Meaning |
 |---|---|---|
 | **Body / biometric** (`body_biometric`) | **8** | Traits/body signals sensed on-device; presence/liveness signal, not a secret, cannot rotate |
-| **Device / hardware possession** (`device_hardware_possession`) | **7** | Something held: secure element, key, tag, attested device |
-| **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, guardian |
-| **Total** | **21** | 8 + 7 + 2 + 4 |
+| **Device / hardware possession** (`device_hardware_possession`) | **8** | Something held: secure element, two distinct keys, tag, attested device |
+| **Knowledge / secret** (`knowledge_secret`) | **1** | PIN; recovery-only |
+| **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, weak ID context |
+| **Total** | **21** | 8 + 8 + 1 + 4 |
 
 Advisory breadth (shown, never blocking): ≥3 of 4 families, ≥1 hardware,
 ≥1 liveness, weight ≥60 = "advisory-strong" (58,541/116,280 seven-sets).
-Knowledge family is only 2 by design — secrets are few, rotatable, and
-must never be co-stored.
+Knowledge has one slot (PIN), is recovery-only, and must never be
+co-stored.
 
-**Pricing:** first GB free, then **$0.15/GB/month** (triple the existing
-$0.05 space-governor price) — see [PRICING.md](PRICING.md).
+**Pricing:** **$0.45/GB/year**, round up to whole MB, $0.01 minimum,
+tax included, no refund, prospective at renewal — see
+[PRICING.md](PRICING.md).
 
 
 | # | Input | Family (exactly one) | Phone-first | Proof tier | Weight | On-chain | Note |

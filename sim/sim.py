@@ -28,6 +28,6 @@ print("weakest-7 RISK PLAIN: attacker picks easiest 7; delay/notice/cancel + "
       "revocation are the remaining guards. Correlation not modeled.")
 for gb in (1, 10, 100, 1000):
     q = quote_usd(gb)
-    print(f"PRICE {gb} GB: billable {q['billable_gb']} GB x $0.15 = "
-          f"${q['monthly_usd']}/month, ${q['yearly_usd']}/year (first GB free, triple $0.05)")
+    print(f"PRICE {gb} GB: {q['total_mb_rounded_up']} MB x $0.00045 = "
+          f"${q['annual_usd']}/year at $0.45/GB/year")
 print("note: designed PQ-safe/recoverable, NOT proven always recoverable; margins unknown.")

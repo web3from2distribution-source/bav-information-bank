@@ -1,0 +1,167 @@
+{
+  "archive": "current-source-pack.zip",
+  "entries": [
+    {
+      "path": ".github/workflows/proof.yml",
+      "sha256": "014538377f8bb921b0fe519dd7f1b69c647fc437a3146de7246830707c7c435f"
+    },
+    {
+      "path": "DEPLOYED_TRUTH.json",
+      "sha256": "ab14ee7094bf9e95c0eb2898f3e8bdef8f212d91c293ce35413b09874e919b63"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "ecc334e75ab51dca0def8fa7a63436c950587e515b9ba6c6eadf847f8b6cc713"
+    },
+    {
+      "path": "MIGRATION_35B.md",
+      "sha256": "19757539d38afd528cb5aeb5ad9892b79a1da8623f99c703a76ff2cbc02f0c3c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "0ee2c875231504be63c20afe210bc2907da5901105c1d04962b1683bf99f0d86"
+    },
+    {
+      "path": "blueprint-2026-12-21.md",
+      "sha256": "b1b679cf5210ded3c8b9dd94bc3d30fdb2770d1dcdf145756e4fcd37fc29e12b"
+    },
+    {
+      "path": "contracts/BavSpaceGovernor.sol",
+      "sha256": "e54d832186d8881dae051ee83e65410bd7ffdf3c11d10bb52dbcf2d1d4819e98"
+    },
+    {
+      "path": "contracts/BavibDebitLedger.sol",
+      "sha256": "417cba161750fe939c4ac4e1e098878d8710ab9af81626635b520d62653f4fcd"
+    },
+    {
+      "path": "contracts/BavibRecoveryRegistry.sol",
+      "sha256": "56635928a6ee00ab7fc3e04a5d72d3f765c89a732928e1a9a5faa743bf45ce92"
+    },
+    {
+      "path": "docs/21-INPUTS.md",
+      "sha256": "ba472ebba0a6a2b6c6d63fc74ab48cd1245995fb56b006f596fc5fa767070a15"
+    },
+    {
+      "path": "docs/21-VARIABLES-DECISION.md",
+      "sha256": "8a46dc8e35b11f2b563fe19bf0516a5da6279cbbee4fe3e8f746266afd38622d"
+    },
+    {
+      "path": "docs/DEBIT-PAYMENTS.md",
+      "sha256": "8eafa379cd1512716801743ba214ef64f7378659eeb7b9bf71c7d9a492be9261"
+    },
+    {
+      "path": "docs/PAYMENTS.md",
+      "sha256": "46c22a56fd8d759c696d308a7ddbc18daef51a1760de0f49fe27a79ec9e379c5"
+    },
+    {
+      "path": "docs/PRICING.md",
+      "sha256": "a82ef2bc03c65213bf2a54d55cad389afca87a685b58ebdcd7d0c1d2c0ab68b6"
+    },
+    {
+      "path": "docs/REVIEW-30-60.md",
+      "sha256": "d655ae2c3e303ce739dd9af376d2daecb399cf7b54c342f5f05815570d744a24"
+    },
+    {
+      "path": "docs/RULINGS-65C-77A.md",
+      "sha256": "06461c77c0dea4532baf173597b8cadcbfb7b5473f1777f20aca1f5daa0359ae"
+    },
+    {
+      "path": "docs/RULINGS-78A-80.md",
+      "sha256": "1a3bfabe1d30df53709fcabd787472f1da1c36688ef2682adbceacf311ce99d1"
+    },
+    {
+      "path": "docs/THEORY-LIST.md",
+      "sha256": "17e5385744b7c19c500cd497a447ce15578b53bc672e6df24b2af1402f4e952a"
+    },
+    {
+      "path": "index.html",
+      "sha256": "675dd830cbe9cc051c719eb3dc79c25e62f27697ca3e2192c2a03cb5e13bcd41"
+    },
+    {
+      "path": "sim/sim.py",
+      "sha256": "c5629a2f9a3d3d8085c0b31150c8f906b411df50154b0fb877b2f8fa7ad22785"
+    },
+    {
+      "path": "src/bavib/__init__.py",
+      "sha256": "0d958621b8a085a6b4f1bf9a3a5337e5721ccba359c2f68100eb6173c330fe83"
+    },
+    {
+      "path": "src/bavib/commitments.py",
+      "sha256": "a06dd97f0c74dd63e321f5b375d5c9bb7ffcb4dbbbf46d266957872bd841c8bb"
+    },
+    {
+      "path": "src/bavib/content_ui.py",
+      "sha256": "4b4a22873cacc32dc9da52ffe309b85f7b3cfb1e8a6c3dd69d7a40376b280b62"
+    },
+    {
+      "path": "src/bavib/debit.py",
+      "sha256": "64d228fe7fc7840d884fc91e61cba1db5300fc124bda177f70e6933bc8de96ef"
+    },
+    {
+      "path": "src/bavib/identity_proof.py",
+      "sha256": "b1ca28c9ba1b832988127ce107d7c67b57b82c2f94591936c4eedccaaa12906c"
+    },
+    {
+      "path": "src/bavib/inputs.py",
+      "sha256": "06602609384dc4cc7d0cd1e3f50efb25a76baf24bcc45aa697274ae1061ff4fd"
+    },
+    {
+      "path": "src/bavib/invariants.py",
+      "sha256": "a39f93ed679a19b597920343d35e574846d46ef8ab5cc0f6ea7e35415deac580"
+    },
+    {
+      "path": "src/bavib/payments.py",
+      "sha256": "1898c9e29fe63afc3351c25f1c69438ebceef468f76d2821a8983139df5eff73"
+    },
+    {
+      "path": "src/bavib/pricing.py",
+      "sha256": "b498c3e220475334cb6b35e007ca7505b399592b924328dcf85d7d44cc67e95a"
+    },
+    {
+      "path": "src/bavib/registry.py",
+      "sha256": "f7fecdc6384082e8c3f66169cb8b2ba90871eb392d4e89ad08b52630b8b97200"
+    },
+    {
+      "path": "src/bavib/rulings.py",
+      "sha256": "308e871971436d3d53e7b340854a8ff7565f3e6a938b0976ee73c09c3cac623c"
+    },
+    {
+      "path": "tests/test_bavib.py",
+      "sha256": "39bfa06b57dbbb8928866e0b8b84bebdf360b956edaca13e471d8cb1179441e9"
+    },
+    {
+      "path": "tests/test_content_ui.py",
+      "sha256": "008557ac006c8424e11608a71ac733bf7bcdf8f48ec976ca03b7577b3fd745b7"
+    },
+    {
+      "path": "tests/test_contract_sources.py",
+      "sha256": "2d465c48ca928b6ee3f5f82655d841d27ae3b5f6c35273787475fcc548ed2964"
+    },
+    {
+      "path": "tests/test_rulings.py",
+      "sha256": "dce2326323c058c9661183a8962cac7c0e1c00603b3ef7836e3c8673ecb88a16"
+    },
+    {
+      "path": "tests/test_rulings_65c_77a.py",
+      "sha256": "72618011f05e56e315f09fede7da11cab3c41ef669132476a78cfc0c587dc0f7"
+    },
+    {
+      "path": "tests/test_rulings_78a_80.py",
+      "sha256": "b59abca9cdef1c9993660782ccb24eccbeac3da9b8bad1ef652cdcefc156003d"
+    },
+    {
+      "path": "tools/fuzz_pricing.py",
+      "sha256": "23260bdfce4d29b9a6aed0f09744d7ef51350c7535223e83611c950028338545"
+    },
+    {
+      "path": "tools/mutant_check.py",
+      "sha256": "8ba0e782d65cc1c08d1854da061c8a5977a4c1cff82843cad5c1e145089abf32"
+    },
+    {
+      "path": "tools/source_pack.py",
+      "sha256": "8f8465c328bf63c1ec300632094ddebd18c0397b760718a89a60cd53ce067b17"
+    }
+  ],
+  "format": "bavib-current-source-pack-v1",
+  "status": "NOT_DEPLOYED"
+}

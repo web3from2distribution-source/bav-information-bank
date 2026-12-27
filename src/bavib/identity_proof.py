@@ -112,9 +112,69 @@ class BiometricVerifierAdapter:
 
 
 def verify_id_and_live_face(*, id_kind: str, issuer_signed: bool, verified_on_device: bool, adapter: BiometricVerifierAdapter, challenge: ProofChallenge, vault_id: str, session_id: str, epoch: int, payload: dict | None = None, now: float | None = None) -> ProofResult:
-    """67A: override-grade ID plus live face fresh challenge, no raw retention."""
+    """Scenario helper: caller-supplied booleans are not credential verification."""
     grade = classify_id_evidence(id_kind, issuer_signed=issuer_signed, verified_on_device=verified_on_device)
     if grade != "override_grade":
         return ProofResult(False, "id_not_override_grade", grade=grade)
     result = adapter.verify(challenge, vault_id=vault_id, session_id=session_id, epoch=epoch, payload=payload, now=now)
     return ProofResult(result.ok, result.reason, attestation_hash=result.attestation_hash, grade=grade if result.ok else result.grade)
+
+
+def verify_trust_anchored_id_and_live_face(
+    *,
+    id_kind: str,
+    evidence: dict,
+    mobile_id_verifier: IssuerSignedMobileIdVerifier | None = None,
+    epassport_verifier: EPassportChipVerifier | None = None,
+    adapter: BiometricVerifierAdapter,
+    challenge: ProofChallenge,
+    vault_id: str,
+    session_id: str,
+    epoch: int,
+    payload: dict | None = None,
+    now: float | None = None,
+) -> ProofResult:
+    """Compose injected issuer verification with the replay-bound face check.
+
+    The caller must supply a platform implementation with configured,
+    maintained issuer trust anchors; no trust store is provided here.
+    """
+    grade = classify_id_evidence(id_kind, issuer_signed=True, verified_on_device=True)
+    if grade != "override_grade":
+        return ProofResult(False, "id_not_override_grade", grade=grade)
+    if _reject_raw(payload):
+        return ProofResult(False, "raw_biometric_forbidden")
+    if challenge.is_expired(now):
+        return ProofResult(False, "challenge_expired")
+    if not (
+        hmac.compare_digest(challenge.vault_id, vault_id)
+        and hmac.compare_digest(challenge.session_id, session_id)
+        and challenge.epoch == int(epoch)
+    ):
+        return ProofResult(False, "challenge_binding_mismatch")
+
+    if id_kind == "issuer_signed_mobile_id":
+        if mobile_id_verifier is None:
+            return ProofResult(False, "mobile_id_trust_anchor_unconfigured", grade="insufficient")
+        verified = mobile_id_verifier.verify_on_device(evidence, challenge)
+    else:
+        if epassport_verifier is None:
+            return ProofResult(False, "epassport_trust_anchor_unconfigured", grade="insufficient")
+        verified = epassport_verifier.verify_on_device(evidence, challenge)
+    if verified is not True:
+        return ProofResult(False, "issuer_verification_failed", grade="insufficient")
+
+    result = adapter.verify(
+        challenge,
+        vault_id=vault_id,
+        session_id=session_id,
+        epoch=epoch,
+        payload=payload,
+        now=now,
+    )
+    return ProofResult(
+        result.ok,
+        result.reason,
+        attestation_hash=result.attestation_hash,
+        grade=grade if result.ok else result.grade,
+    )

@@ -30,8 +30,8 @@ never values; `start_checkout` refuses every rail today),
 - Flow (future, after audit): payer approves bounded USDC amount →
   `deposit(paymentId, amount)` credits prepaid → payer sets bounded
   mandate (per-debit cap, total cap, expiry, revocable) → operator
-  `debitStorage` at **$0.15/GB/month, first GB free** (10 GB = 1.35
-  USDC) → events are the ledger. Unused prepaid withdrawable anytime;
+  `debitStorage` at **$0.45/GB/year** (10 GB = 4.50 USDC before any
+  MB-rounding adjustment) → events are the ledger. Unused prepaid withdrawable anytime;
   pause blocks debits, never traps prepaid.
 - Guards: constructor fails closed on wrong chain/token/decimals;
   duplicate `paymentId` deposit reverts (retry/race never credits
@@ -59,7 +59,7 @@ Until then the button stays disabled and labeled placeholder.
 
 ## Exact claims
 
-Designed PQ-safe/recoverable storage at triple price — **not proven
-always recoverable, not audited, not deployed, no real money.**
+Designed PQ-safe/recoverable storage at the current $0.45/GB/year price —
+**not proven always recoverable, not audited, not deployed, no real money.**
 Next step: Mr. Redd Stripe credentials via secure route when ready,
 or audit + deploy ruling for USDC rail first.

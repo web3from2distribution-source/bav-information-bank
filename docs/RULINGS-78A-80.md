@@ -8,4 +8,17 @@ Status: NOT_DEPLOYED for new-generation Stork + BAV Information Bank preparation
 - Tim EVM replaces Luna as the going-forward name/route. Historical Luna references are history only, not current claims. No Tim release is authorized by this record.
 - Hezuendama is a later, separate app and is HELD until Stork + Information Bank are done. No Hezuendama launch code or release in this repo.
 
+## WOTS factory cross-repository dependency
+
+The WOTS factory split/wiring correction is tracked in
+`wots-post-quantum-evm-wallet`, not implemented or verified in this
+repository. The required size limit is **24,576 bytes maximum for every
+deployable contract** (EIP-170). This repository has no current compiled
+size evidence, final contract addresses, or final hashes; each exact value
+remains **pending**. Do not infer or invent them. Any later readiness
+record must cite the sibling repo's verified build artifacts while
+remaining NOT_DEPLOYED until separately authorized.
+
 Readiness is not claimed by this record. Remaining blockers must be listed plainly in the readiness report for this repo.
+
+WOTS factory size: no current compiled size evidence in this repo; exact values pending, not invented.

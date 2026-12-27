@@ -64,15 +64,16 @@ the off-chain storage was delivered, or make an unaudited contract safe.
 
 ## Minimal contract: contracts/BavibDebitLedger.sol
 
-- Pricing in code: first GB free, then **$0.15/GB/month**
-  (150 micro-USD per milli-GB; 10 GB = $1.35, 100 GB = $14.85).
+- Pricing in code: **$0.45/GB/year**, rounded up to MB; 450 micro-USD
+  per milli-GB, with a $0.01 minimum for nonzero storage (10 GB = $4.50,
+  100 GB = $45.00).
 - `deposit` prepaid (bounded ERC-20 approval; received-amount checked,
   fee-on-transfer tokens rejected), `withdrawPrepaid` anytime —
   **pause blocks debits, never traps payer funds**.
 - `setMandate(maxPerDebit, maxTotal, expiry)` payer-only;
   `revokeMandate` immediate for future debits.
-- `debitStorage(payer, milliGb, invoiceId)` owner-operator only, amount
-  computed by contract quote (operator cannot invent amount), checks
+- `debitStorage(payer, milliGb, invoiceId)` owner-operator only, annual
+  amount computed by contract quote (operator cannot invent amount), checks
   mandate active/unexpired/caps/prepaid, duplicate invoice reverts.
 - `withdrawRevenue` accrued debits only — owner cannot take prepaid.
 - Reentrancy guard, checks-effects-interactions, events for every move.

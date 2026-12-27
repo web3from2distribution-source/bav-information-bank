@@ -2,9 +2,13 @@
 # 54A local unsigned simulation first; signature only final submission. 56A enrollment/storage/BAV UI.
 from dataclasses import dataclass,field
 import hashlib,math,time
-CHUNK=262144; PRICE=0.45
+from .pricing import quote_usd
+
+CHUNK=262144
 def simulate_unsigned(action): return {"action":action,"unsigned":True,"local":True,"signature_exposed":False}
-def storage_quote(gb,years=1): return round(gb*PRICE*years,6)
+def storage_quote(gb,years=1):
+ if years != 1: raise ValueError("only the ruled one-year term is supported")
+ return quote_usd(gb)["annual_usd"]
 @dataclass
 class Upload:
  account:str; name:str; size:int; chunks:dict=field(default_factory=dict); trashed:bool=False; version:int=1
