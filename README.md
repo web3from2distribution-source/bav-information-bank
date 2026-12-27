@@ -1,3 +1,4 @@
+> RULINGS 15-34/50/60 SUPERSEDE contrary below: any 7 incl 2 Body immediate, 72h override only, $0.45/GB/year exact src/bavib/rulings.py, enrollment before vault/funding/storage, MetaMask quick-open only, raw ID/video never on-chain. Open enrollment minimum/replacement delay/roster/verifier.
 # BAV Information Bank
 
 Proprietary. All rights reserved. See [LICENSE](LICENSE). Public for

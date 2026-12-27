@@ -1,0 +1,23 @@
+"""Rulings 15-34/50/60. Commitments only. Open: verifier, enrollment min, replacement delay, roster/State-ID replacement."""
+from dataclasses import dataclass,field
+MICRO_USD_PER_GB_YEAR=450000;GB=1000000000;OVERRIDE_DELAY=72*3600
+def quote_micro_usd(size,years=1):
+ assert size>0 and years>0;return (size*MICRO_USD_PER_GB_YEAR*years+GB-1)//GB
+@dataclass
+class Identity:
+ enrolled:bool=False;epoch:int=0;frozen:bool=False;metamask_quick_open:bool=False;slots:dict=field(default_factory=dict)
+ def enroll(self):self.enrolled=True;self.epoch=1
+ def can_create_vault(self):return self.enrolled and not self.frozen
+ def add_slot(self,i,f,c):assert self.enrolled and 0<=i<21 and c;self.slots[i]=(f,c,False)
+ def revoke(self,i):f,c,_=self.slots[i];self.slots[i]=(f,c,True)
+def check_proofs(idn,proofs):
+ seen=set();body=0
+ for i,live,liv,att,acc in proofs:
+  assert i not in seen and live and liv and att and i in idn.slots
+  fam,_,rev=idn.slots[i];assert not rev;seen.add(i);body+=fam=="Body"
+ return len(seen),body
+def normal_recovery(idn,proofs):
+ n,b=check_proofs(idn,proofs);assert n>=7 and b>=2;idn.epoch+=1;idn.frozen=False;idn.metamask_quick_open=False;return idn.epoch
+def override_ready(start,now,sid,vid,body,cancelled=False):
+ return bool(sid and vid and body>=2 and not cancelled and now>=start+OVERRIDE_DELAY)
+SESSION_CAN_SPEND=False;METAMASK_CAN_SIGN_OR_RECOVER=False;ISOLATION_BLOCKS_RECOVERY=False;RECOVERY_CORE_LAPSES=False
