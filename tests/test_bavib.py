@@ -20,15 +20,15 @@ def reg():
 
 class T(unittest.TestCase):
     def test_21_slots_no_voice(self):
-        self.assertEqual(len(SLOTS), 20)
+        self.assertEqual(len(SLOTS), 21)
         self.assertFalse(any("voice" in s.slot_id or "speech" in s.slot_id for s in SLOTS))
     def test_4_families_counts_sum_21_exactly_one_each(self):
         from collections import Counter
         self.assertEqual(len(FAMILIES), 4)
         self.assertEqual(FAMILY_COUNTS, {"body_biometric": 8,
-            "device_hardware_possession": 7, "knowledge_secret": 1,
+            "device_hardware_possession": 8, "knowledge_secret": 1,
             "context_behavior_attestation": 4})
-        self.assertEqual(sum(FAMILY_COUNTS.values()), 20)
+        self.assertEqual(sum(FAMILY_COUNTS.values()), 21)
         self.assertEqual(Counter(s.family for s in SLOTS), Counter(FAMILY_COUNTS))
         self.assertTrue(all(s.family in FAMILIES for s in SLOTS))
     def test_any7_two_families_accepted_advisory_shown(self):
@@ -42,7 +42,7 @@ class T(unittest.TestCase):
     def test_7_of_21_any7_passes_advisory_strong(self):
         r = reg()
         p = r.propose_recovery("p1", GOOD7, now=2000, proofs=proofs(r, GOOD7))
-        self.assertEqual(p.total_weight, 150)
+        self.assertEqual(p.total_weight, 130)
         self.assertEqual(len(p.presented), 7)
         with self.assertRaises(ValueError): r.execute_recovery("p1", now=2050)  # delay
         self.assertEqual(r.execute_recovery("p1", now=2100).status, "executed")
