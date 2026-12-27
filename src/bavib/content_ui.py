@@ -28,3 +28,7 @@ PREVIEW=False; DOWNLOAD_ONLY=True; SEND_RECEIVE_CUSTODY=True
 # 61A enroll minimum 10: at least 3 Body, 2 Device, 2 Context
 def enrollment_ok(counts):
  return sum(counts.values())>=10 and counts.get("body",0)>=3 and counts.get("device",0)>=2 and counts.get("context",0)>=2
+# 63A grace90 export-only90 then deletion eligible; recovery core never lapses
+def file_state(days_overdue):
+ return "grace" if days_overdue<=90 else "export_only" if days_overdue<=180 else "deletion_eligible"
+RECOVERY_CORE_LAPSES=False
