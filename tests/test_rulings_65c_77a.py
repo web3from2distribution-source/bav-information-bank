@@ -15,9 +15,9 @@ from bavib.pricing import quote_usd
 
 def test_65c_roster21_composition():
     assert len(SLOTS) == 21
-    assert FAMILY_COUNTS == {"body_biometric_liveness": 8, "device_hardware_possession": 8, "knowledge": 1, "context_behavior_attestation": 4}
+    assert FAMILY_COUNTS == {"body_biometric": 8, "device_hardware_possession": 8, "knowledge_secret": 1, "context_behavior_attestation": 4}
     assert BY_ID["hardware_key_second"].family == "device_hardware_possession"
-    assert [s.slot_id for s in SLOTS if s.family == "knowledge"] == ["pin"]
+    assert [s.slot_id for s in SLOTS if s.family == "knowledge_secret"] == ["pin"]
 
 
 def test_65c_same_hardware_key_cannot_count_twice():
