@@ -65,17 +65,15 @@ class T(unittest.TestCase):
         r = reg()
         self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","palm_vein_accessory"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","palm_vein_accessory"])).status, "pending")
         self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","palm_vein_accessory","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","palm_vein_accessory","pin_knowledge","uwb_proximity"])).status, "pending")
-    def test_pricing_triple_first_gb_free(self):
+    def test_pricing_45_cents_per_gb_year(self):
         from decimal import Decimal
-        self.assertEqual(quote_usd(1)["monthly_usd"], Decimal("0.00"))
-        self.assertEqual(quote_usd(10)["monthly_usd"], Decimal("1.35"))
-        self.assertEqual(quote_usd(10)["yearly_usd"], Decimal("16.20"))
-        self.assertEqual(quote_usd(100)["monthly_usd"], Decimal("14.85"))
-        self.assertEqual(quote_usd(1000)["monthly_usd"], Decimal("149.85"))
-        self.assertEqual(quote_usd(1000)["yearly_usd"], Decimal("1798.20"))
+        self.assertEqual(quote_usd(1)["annual_usd"], Decimal("0.45"))
+        self.assertEqual(quote_usd(10)["annual_usd"], Decimal("4.5"))
+        self.assertEqual(quote_usd(100)["annual_usd"], Decimal("45"))
+        self.assertEqual(quote_usd(1000)["annual_usd"], Decimal("450"))
         q = quote_usd(10)
-        self.assertEqual(q["base_price_usd_per_gb_month"], Decimal("0.05"))
-        self.assertEqual(q["price_usd_per_gb_month"], Decimal("0.15"))
+        self.assertEqual(q["price_usd_per_gb_year"], Decimal("0.45"))
+        self.assertEqual(q["annual_micro_usd"], 4_500_000)
         with self.assertRaises(ValueError): quote_usd(-1)
     def test_raw_and_voice_and_gmail_rejected(self):
         r = reg()
@@ -128,10 +126,10 @@ class T(unittest.TestCase):
                          "state_id_context","palm_vein_accessory",
                          "pin_knowledge","device_attestation"])
         self.assertIn("knowledge_secret", ev["families"])
-    def test_login_3_chosen_from_the_21_vars_224_sets(self):
+    def test_login_3_chosen_from_the_21_vars_256_sets(self):
         pool = {s.slot_id for s in SLOTS}
         self.assertTrue(set(LOGIN3) <= pool)  # chosen from the 21 vars
-        self.assertEqual(8 * 7 * 4, 224)  # Body x Device x Context login sets
+        self.assertEqual(8 * 8 * 4, 256)  # Body x Device x Context login sets
         with self.assertRaises(ValueError):  # outside the 21: not a login thing
             validate_login_set(["face_unlock_attest","passkey_webauthn","sms_code"])
         with self.assertRaises(ValueError):  # voice never counts, even for login
@@ -169,25 +167,27 @@ class T(unittest.TestCase):
 class DebitLedgerTests(unittest.TestCase):
     def ledger(self):
         from bavib.debit import DebitLedger
-        d = DebitLedger(); d.deposit("alice", 10_000_000)  # $10 prepaid
-        d.set_mandate("alice", 2_000_000, 5_000_000, expiry=10_000, now=100)
+        d = DebitLedger(); d.deposit("alice", 100_000_000)  # $100 prepaid
+        d.set_mandate("alice", 5_000_000, 15_000_000, expiry=10_000, now=100)
         return d
-    def test_quote_triple_first_gb_free(self):
-        from bavib.debit import quote_monthly_micro
-        self.assertEqual(quote_monthly_micro(1_000), 0)          # 1 GB free
-        self.assertEqual(quote_monthly_micro(10_000), 1_350_000) # 10 GB $1.35
-        self.assertEqual(quote_monthly_micro(100_000), 14_850_000)
+    def test_quote_annual_price(self):
+        from bavib.debit import quote_annual_micro
+        self.assertEqual(quote_annual_micro(0), 0)
+        self.assertEqual(quote_annual_micro(1), 10_000)  # $0.01 minimum
+        self.assertEqual(quote_annual_micro(1_000), 450_000)
+        self.assertEqual(quote_annual_micro(10_000), 4_500_000)
+        self.assertEqual(quote_annual_micro(100_000), 45_000_000)
     def test_debit_inside_mandate_and_duplicate_guard(self):
         d = self.ledger()
         amt = d.debit_storage("owner", "alice", 10_000, "inv-1", now=200)
-        self.assertEqual(amt, 1_350_000)
-        self.assertEqual(d.prepaid["alice"], 10_000_000 - 1_350_000)
-        self.assertEqual(d.accrued_revenue, 1_350_000)
+        self.assertEqual(amt, 4_500_000)
+        self.assertEqual(d.prepaid["alice"], 100_000_000 - 4_500_000)
+        self.assertEqual(d.accrued_revenue, 4_500_000)
         with self.assertRaises(ValueError):  # same invoice never debits twice
             d.debit_storage("owner", "alice", 10_000, "inv-1", now=201)
     def test_no_mandate_revoked_expired_caps(self):
         from bavib.debit import DebitLedger
-        d = DebitLedger(); d.deposit("bob", 10_000_000)
+        d = DebitLedger(); d.deposit("bob", 100_000_000)
         with self.assertRaises(ValueError):  # no mandate, no debit
             d.debit_storage("owner", "bob", 10_000, "i1", now=1)
         d = self.ledger(); d.revoke_mandate("alice")
@@ -196,9 +196,9 @@ class DebitLedgerTests(unittest.TestCase):
         d = self.ledger()
         with self.assertRaises(ValueError):  # expired
             d.debit_storage("owner", "alice", 10_000, "i3", now=10_000)
-        with self.assertRaises(ValueError):  # over per-debit cap ($14.85 > $2)
+        with self.assertRaises(ValueError):  # over per-debit cap ($45 > $5)
             d.debit_storage("owner", "alice", 100_000, "i4", now=200)
-        for n in range(3):  # total cap $5: 3 x $1.35 ok, 4th exceeds
+        for n in range(3):  # total cap $15: 3 x $4.50 ok, 4th exceeds
             d.debit_storage("owner", "alice", 10_000, f"t{n}", now=200)
         with self.assertRaises(ValueError):
             d.debit_storage("owner", "alice", 10_000, "t3", now=200)
@@ -208,8 +208,8 @@ class DebitLedgerTests(unittest.TestCase):
         d.set_paused("owner", True)
         with self.assertRaises(ValueError):
             d.debit_storage("owner", "alice", 10_000, "inv-2", now=201)
-        self.assertEqual(d.withdraw_prepaid("alice", 1_000_000), 7_650_000)
-        self.assertEqual(d.withdraw_revenue("owner"), 1_350_000)  # accrued only
+        self.assertEqual(d.withdraw_prepaid("alice", 1_000_000), 94_500_000)
+        self.assertEqual(d.withdraw_revenue("owner"), 4_500_000)  # accrued only
         with self.assertRaises(ValueError):  # prepaid is not revenue
             d.withdraw_revenue("owner")
         with self.assertRaises(ValueError):  # non-owner cannot debit
@@ -288,16 +288,16 @@ class ReviewFixTests(unittest.TestCase):
         d = DebitLedger()
         for who in ("alice", "bob"):
             d.deposit(who, 10_000_000, payment_id="pay-1")  # same id, diff payer ok
-            d.set_mandate(who, 2_000_000, 5_000_000, expiry=10_000, now=1)
+            d.set_mandate(who, 5_000_000, 10_000_000, expiry=10_000, now=1)
             d.debit_storage("owner", who, 10_000, "inv-1", now=2)  # scoped invoice
         with self.assertRaises(ValueError): d.deposit("alice", 1, payment_id="pay-1")
-        d.set_mandate("alice", 2_000_000, 5_000_000, expiry=10_000, now=3)
-        self.assertEqual(d.mandates["alice"].spent, 1_350_000)  # never resets
+        d.set_mandate("alice", 5_000_000, 10_000_000, expiry=10_000, now=3)
+        self.assertEqual(d.mandates["alice"].spent, 4_500_000)  # never resets
         with self.assertRaises(ValueError): d.deposit("alice", True)
     def test_pricing_micro_aligns_debit(self):
-        from bavib.debit import quote_monthly_micro
-        self.assertEqual(quote_usd("10")["monthly_micro_usd"], quote_monthly_micro(10_000))
-        self.assertEqual(quote_usd("1.001")["monthly_micro_usd"], 10_000)
+        from bavib.debit import quote_annual_micro
+        self.assertEqual(quote_usd("10")["annual_micro_usd"], quote_annual_micro(10_000))
+        self.assertEqual(quote_usd("1.001")["annual_micro_usd"], 450_450)
         with self.assertRaises(ValueError): quote_usd(True)
     def test_stripe_whitespace_not_credentials(self):
         from bavib.payments import stripe_status

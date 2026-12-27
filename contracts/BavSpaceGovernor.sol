@@ -1,31 +1,82 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
+
 /// BAV Information Bank space governor: provider-independent price scale.
-/// First GB free, then $0.05/GB/month prepaid storage permit, drawn monthly.
+/// $0.45/GB/year, rounded up to MB with the ruling's $0.01 minimum.
 /// Non-custodial: governs space accounting only, never content or keys.
-interface IERC20{function transferFrom(address,address,uint256)external returns(bool);}
-contract BavSpaceGovernor{
- address public immutable owner; address public immutable treasury; IERC20 public immutable usdc;
- uint256 public constant FREE_BYTES=1_000_000_000;
- uint256 public constant PRICE_PER_GB_MONTH=50_000; // $0.05, 6dp
- struct Account{uint256 bytesStored;uint256 creditUsdc;uint256 lastCharged;}
- mapping(address=>Account) public accounts;
- event Deposited(address indexed a,uint256 usdc); event Charged(address indexed a,uint256 usdc,uint256 bytesStored);
- event BytesSet(address indexed a,uint256 bytesStored);
- constructor(address _usdc,address _treasury){owner=msg.sender;usdc=IERC20(_usdc);treasury=_treasury;}
- function monthlyCharge(uint256 b)public pure returns(uint256){
-  if(b<=FREE_BYTES)return 0; uint256 gb=(b-FREE_BYTES+999_999_999)/1_000_000_000;
-  return gb*PRICE_PER_GB_MONTH;}
- function deposit(uint256 amt)external{require(usdc.transferFrom(msg.sender,treasury,amt),"pay");
-  accounts[msg.sender].creditUsdc+=amt; if(accounts[msg.sender].lastCharged==0)accounts[msg.sender].lastCharged=block.timestamp;
-  emit Deposited(msg.sender,amt);}
- function setBytes(address a,uint256 b)external{require(msg.sender==owner,"owner");
-  accounts[a].bytesStored=b; emit BytesSet(a,b);}
- function charge(address a)external{Account storage ac=accounts[a];
-  require(block.timestamp>=ac.lastCharged+30 days,"early");
-  uint256 due=monthlyCharge(ac.bytesStored);
-  require(ac.creditUsdc>=due,"credit exhausted: uploads stop, grace, never delete without warning");
-  ac.creditUsdc-=due; ac.lastCharged=block.timestamp; emit Charged(a,due,ac.bytesStored);}
- function uploadsAllowed(address a)external view returns(bool){
-  return accounts[a].creditUsdc>=monthlyCharge(accounts[a].bytesStored);}
+interface IERC20 {
+    function transferFrom(address, address, uint256) external returns (bool);
+}
+
+contract BavSpaceGovernor {
+    uint256 public constant BYTES_PER_MB = 1_000_000;
+    uint256 public constant MB_PER_GB = 1_000;
+    uint256 public constant PRICE_MICRO_USD_PER_MB_YEAR = 450;
+    uint256 public constant MINIMUM_ANNUAL_MICRO_USD = 10_000;
+    uint256 public constant YEAR_SECONDS = 365 days;
+
+    address public immutable owner;
+    address public immutable treasury;
+    IERC20 public immutable usdc;
+
+    struct Account {
+        uint256 bytesStored;
+        uint256 creditUsdc;
+        uint256 lastCharged;
+    }
+
+    mapping(address => Account) public accounts;
+    event Deposited(address indexed account, uint256 usdc);
+    event Charged(address indexed account, uint256 usdc, uint256 bytesStored);
+    event BytesSet(address indexed account, uint256 bytesStored);
+
+    constructor(address usdc_, address treasury_) {
+        require(usdc_ != address(0) && treasury_ != address(0), "zero address");
+        owner = msg.sender;
+        usdc = IERC20(usdc_);
+        treasury = treasury_;
+    }
+
+    function annualCharge(uint256 bytesStored) public pure returns (uint256) {
+        if (bytesStored == 0) return 0;
+        uint256 billableMb = (bytesStored + BYTES_PER_MB - 1) / BYTES_PER_MB;
+        uint256 due = billableMb * PRICE_MICRO_USD_PER_MB_YEAR;
+        return due < MINIMUM_ANNUAL_MICRO_USD
+            ? MINIMUM_ANNUAL_MICRO_USD
+            : due;
+    }
+
+    function deposit(uint256 amount) external {
+        require(usdc.transferFrom(msg.sender, treasury, amount), "pay");
+        Account storage account = accounts[msg.sender];
+        account.creditUsdc += amount;
+        if (account.lastCharged == 0) account.lastCharged = block.timestamp;
+        emit Deposited(msg.sender, amount);
+    }
+
+    function setBytes(address account, uint256 bytesStored) external {
+        require(msg.sender == owner, "owner");
+        accounts[account].bytesStored = bytesStored;
+        emit BytesSet(account, bytesStored);
+    }
+
+    function charge(address account) external {
+        Account storage stored = accounts[account];
+        require(block.timestamp >= stored.lastCharged + YEAR_SECONDS, "early");
+        uint256 due = annualCharge(stored.bytesStored);
+        require(stored.creditUsdc >= due, "credit exhausted");
+        stored.creditUsdc -= due;
+        stored.lastCharged = block.timestamp;
+        emit Charged(account, due, stored.bytesStored);
+    }
+
+    function uploadsAllowed(address account) external view returns (bool) {
+        Account storage stored = accounts[account];
+        if (stored.bytesStored == 0) return true;
+        if (
+            stored.lastCharged == 0
+                || block.timestamp >= stored.lastCharged + YEAR_SECONDS
+        ) return false;
+        return stored.creditUsdc >= annualCharge(stored.bytesStored);
+    }
 }

@@ -11,8 +11,8 @@
 // Weight/families/hardware/liveness are advisory scoring in the event,
 // never blocking. Weakest-7 CAN pass -- risk labeled plain in docs/site.
 // Recovery execution clears the login set.
-// PRICING: first GB free, then triple $0.05 = $0.15/GB/month (15 cents),
-// designed PQ-safe/recoverable; NOT proven always recoverable. Unaudited.
+// PRICING: $0.45/GB/year. Designed PQ-safe/recoverable; NOT proven
+// always recoverable. Unaudited.
 // UNAUDITED REFERENCE ONLY. NOT DEPLOYED. Commitments/attestations only:
 // never store raw biometric, template, signal, or identity data on-chain.
 pragma solidity ^0.8.24;
@@ -37,20 +37,22 @@ contract BavibRecoveryRegistry {
     event Revoked(bytes32 indexed slotIdHash);
     event RecoveryProposed(bytes32 indexed proposalId, uint16 totalWeight, uint64 executeAfter);
     event RecoveryAdvisory(bytes32 indexed proposalId, uint16 advisoryWeight, uint16 advisoryThreshold, uint8 familyCount, bool hasHardware, bool hasLiveness);
-    uint16 public constant BASE_PRICE_CENTS_PER_GB_MONTH = 5; // $0.05 existing
-    uint16 public constant PRICE_CENTS_PER_GB_MONTH = 15; // triple: $0.15
-    uint16 public constant FREE_GB = 1; // first GB free (existing design)
-    /// Monthly price in USD cents: first GB free, then 15 cents/GB.
-    function quoteMonthlyCents(uint256 gigabytes) external pure returns (uint256) {
-        if (gigabytes <= FREE_GB) return 0;
-        return (gigabytes - FREE_GB) * PRICE_CENTS_PER_GB_MONTH;
+    uint256 public constant PRICE_MICRO_PER_MILLI_GB_YEAR = 450;
+    uint256 public constant MINIMUM_ANNUAL_MICRO_USD = 10_000;
+    /// Annual price in micro-USD. Input is rounded-up MB (milli-GB).
+    function quoteAnnualMicro(uint256 milliGb) external pure returns (uint256) {
+        if (milliGb == 0) return 0;
+        uint256 quote = milliGb * PRICE_MICRO_PER_MILLI_GB_YEAR;
+        return quote < MINIMUM_ANNUAL_MICRO_USD
+            ? MINIMUM_ANNUAL_MICRO_USD
+            : quote;
     }
     event RecoveryCancelled(bytes32 indexed proposalId);
     event RecoveryExecuted(bytes32 indexed proposalId);
 
     error NotOwner(); error AlreadyEnrolled(); error BadWeight();
      error DelayNotElapsed();
-    error Expired(); error NoPending(); error DuplicateSlot(); error RevokedSlot(); error CountNotMet();
+    error NoPending(); error DuplicateSlot(); error RevokedSlot(); error CountNotMet();
     error LoginFamilyMismatch(); error LoginAlreadyChosen(); error NoLoginSet(); error ZeroValue(); error BadConfig();
 
     constructor(uint16 threshold_, uint64 delay_) {
@@ -136,7 +138,11 @@ contract BavibRecoveryRegistry {
         Proposal storage p = proposals[proposalId];
         if (!p.pending) revert NoPending();
         if (block.timestamp < p.executeAfter) revert DelayNotElapsed();
-        if (block.timestamp > p.expiresAt) { p.pending = false; revert Expired(); }
+        if (block.timestamp > p.expiresAt) {
+            p.pending = false;
+            emit RecoveryCancelled(proposalId);
+            return;
+        }
         // Re-verify at execution: revocation during delay blocks (any-7 count).
         if (p.presented.length < MIN_PRESENTED || p.presented.length > TOTAL_SLOTS) revert CountNotMet();
         for (uint i = 0; i < p.presented.length; i++) {

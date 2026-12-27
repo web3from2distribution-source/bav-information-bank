@@ -33,15 +33,16 @@ Knowledge recovery only"):
   advisory-weak; exact weight to recompute under 65C/66A). Executing recovery clears the login set; a
   fresh login 3 is then chosen.
 
-## Pricing — triple per GB
+## Pricing — $0.45/GB/year
 
-Existing space-governor design: first GB free, then $0.05/GB/month.
-**Triple: $0.15/GB/month** above the free first GB, because the design is
-PQ-safe/recoverable. 1 GB $0/mo · 10 GB $1.35/mo ($16.20/yr) ·
-100 GB $14.85/mo ($178.20/yr) · 1,000 GB $149.85/mo ($1,798.20/yr).
-Full table, coverage, and unknowns: [docs/PRICING.md](docs/PRICING.md).
-Designed PQ-safe/recoverable — **NOT proven always recoverable /
-designed recoverable, unaudited, unaudited. Margins unknown** (no invented costs).
+The current rate is **$0.45 per GB per year**. Usage rounds up to whole
+MB; the annual total is the rounded-up MB count × $0.00045, with a
+$0.01 minimum when storage is nonzero. Tax is included; no refund;
+changes apply prospectively at renewal. Examples: 1 GB $0.45/year,
+10 GB $4.50/year, 100 GB $45.00/year, 1,000 GB $450.00/year.
+Full mechanics and remaining commercial unknowns:
+[docs/PRICING.md](docs/PRICING.md). This price does not establish
+recovery claims or margins.
 
 ## Payments — USDC on Polygon primary, Stripe slot disabled
 
@@ -100,8 +101,8 @@ FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
 - `docs/PAYMENTS.md` — USDC/Polygon primary opening, Stripe disabled slot
 - `src/bavib/payments.py` — payment config/guards, env names only
 - `docs/DEBIT-PAYMENTS.md` — debit rails research, mandate design, risks
-- `docs/PRICING.md` — $0.15/GB/month triple pricing, table, unknowns
-- `src/bavib/pricing.py` — quote code (first GB free, triple $0.05)
+- `docs/PRICING.md` — current $0.45/GB/year pricing and quote mechanics
+- `src/bavib/pricing.py` — annual quote code
 - `docs/THEORY-LIST.md` — theories ranked by proof tier
 - `docs/21-INPUTS.md` — 21 inputs in 4 families (8+7+2+4), phone-first, on-chain form
 - `docs/21-VARIABLES-DECISION.md` — ranked 21-variable decision, 7-of-21
@@ -126,4 +127,7 @@ Research prototype. Nothing deployed. No chain transaction has been made
 by this repository. Next step before any deployment: finalize roster with
 evidence per slot, independent security review/audit, longitudinal +
 presentation-attack testing, legal/privacy review.
-52A CORRECTION: standalone recovery secret removed everywhere, not renamed. Roster now 20 (Body8 Device8 Knowledge1 Context4 (65C; earlier Device7 superseded)); replacement slot undecided, do not invent. 64A+B decided.
+52A removed the standalone recovery secret. The prior 20-slot roster was
+superseded by 65C: current roster is 21 (Body8, Device8, Knowledge1,
+Context4); the replacement is the distinct second hardware key. Rulings
+25A/76 set the current $0.45/GB/year storage price.

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BAV Information Bank — Three to enter. Seven to recover.</title>
-<meta name="description" content="BAV Information Bank research prototype: login 3 chosen from 21 variables (Body+Device+Context, Knowledge recovery-only); recovery any 7 of 21. Price $0.15/GB/month, first GB free. Proprietary. Not proven designed recoverable, unaudited.">
+<meta name="description" content="BAV Information Bank research prototype: login 3 chosen from 21 variables (Body+Device+Context, Knowledge recovery-only); recovery any 7 of 21. Price $0.45/GB/year. Proprietary. Not proven recoverable, unaudited, NOT_DEPLOYED.">
 <style>
 :root{--bg:#060b18;--panel:#0a1226;--panel2:#0d1730;--gold:#e6c65a;--gold2:#c9a227;--ink:#f4efe3;--muted:#c9c2ae;--line:rgba(230,198,90,.28)}
 *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.55;
@@ -75,7 +75,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 
 <text class="center" x="160" y="158">7 / 21</text><text class="centersub" x="160" y="182">RECOVERY ONLY</text></svg>
 <p class="legend"><span class="mark body">●</span> Body 8 · <span class="mark device">◆</span> Device 8 · <span class="mark know">■</span> Knowledge 1 (PIN) · <span class="mark ctx">▲</span> Context 4</p>
-<p><strong>Any 7 distinct variables mount to recover.</strong> Advisory scoring (weight ≥60, ≥3 families, hardware, liveness) is shown, never blocking. Then delay, notice, cancellable. <strong>Weakest-7 risk plain: the easiest seven (weight 51, advisory-weak) can recover.</strong></p></article>
+<p><strong>Any 7 distinct variables mount to recover.</strong> Advisory scoring (weight ≥60, ≥3 families, hardware, liveness) is shown, never blocking. Then delay, notice, cancellable. <strong>Weakest-7 risk plain: the easiest seven (weight 46, advisory-weak) can recover.</strong></p></article>
 </section>
 
 <section><h2>Proof tiers, honest</h2><div class="tiers">
@@ -83,18 +83,19 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <div class="tier"><h3>Speculative</h3><p>Bioimpedance signature and EEG. Far reaches, kept labeled — they count toward any-7 at low advisory weight — risk plain.</p></div>
 </div></section>
 
-<section><h2>Pricing — triple per GB</h2>
-<p>First GB free, then <strong>$0.15/GB/month</strong> — triple the existing $0.05 space-governor price, because the design is PQ-safe and recoverable.</p>
-<table><thead><tr><th>Storage</th><th>Monthly</th><th>Yearly</th></tr></thead><tbody>
-<tr><td>1 GB</td><td>$0.00</td><td>$0.00</td></tr>
-<tr><td>10 GB</td><td>$1.35</td><td>$16.20</td></tr>
-<tr><td>100 GB</td><td>$14.85</td><td>$178.20</td></tr>
-<tr><td>1,000 GB</td><td>$149.85</td><td>$1,798.20</td></tr></tbody></table>
-<p>Storage mechanics (76): round up to whole MB, $0.01 minimum when billable, no refund, tax included, renewal prospective only. Full pricing, coverage and unknowns: <a href="docs/PRICING.md">docs/PRICING.md</a>. Margins unknown — no invented costs.</p></section>
+<section><h2>Pricing — $0.45 per GB per year</h2>
+<p>All nonzero storage is priced at <strong>$0.45/GB/year</strong>, rounded up to whole MB, with a $0.01 minimum. Tax included, no refund, renewal changes prospective only. No free first GB.</p>
+<table><thead><tr><th>Storage</th><th>Rounded MB</th><th>Annual</th></tr></thead><tbody>
+<tr><td>0 GB</td><td>0</td><td>$0.00</td></tr>
+<tr><td>1 GB</td><td>1,000</td><td>$0.45</td></tr>
+<tr><td>10 GB</td><td>10,000</td><td>$4.50</td></tr>
+<tr><td>100 GB</td><td>100,000</td><td>$45.00</td></tr>
+<tr><td>1,000 GB</td><td>1,000,000</td><td>$450.00</td></tr></tbody></table>
+<p>Full pricing, coverage and unknowns: <a href="docs/PRICING.md">docs/PRICING.md</a>. Margins unknown — no invented costs.</p></section>
 
 <section><h2>Debit — bounded mandate, ledger-kept</h2>
 <p>Prepaid balance, debited only inside a mandate you set: <strong>per-debit cap, total cap, expiry, revocable — no mandate, no debit.</strong> Every deposit, mandate, debit and revocation is an event on the ledger. Pause stops debits, never traps your unused prepaid.</p>
-<p><strong>Primary opening: USDC on Polygon</strong> (chain 137, native USDC, 6 decimals) prepaid under your mandate at $0.15/GB/month, first GB free. Verify chain and token before any future deposit — wrong network, wrong token is the classic loss.</p>
+<p><strong>Primary opening: USDC on Polygon</strong> (chain 137, native USDC, 6 decimals) prepaid under your mandate at $0.45/GB/year. Verify chain and token before any future deposit — wrong network, wrong token is the classic loss.</p>
 <p><button type="button" disabled>Pay with USDC on Polygon — opening, not live</button>
 <button type="button" disabled>Stripe — placeholder until credentials</button>
 <button type="button" disabled>PayPal / Google Pay — later</button></p>
@@ -129,15 +130,34 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 
 <footer><p>Sealed like a signet. Kept like a ledger.</p>
 <p>Copyright © 2026 Arshad Khalil Redd / DBPrecept. All rights reserved. Proprietary — viewing this page grants no license.</p></footer>
-<section id="rulings-65c-77a"><h2>Rulings 65C-77A panels (local only, NOT_DEPLOYED)</h2><p>These panels run only in your browser. No enrollment, queue, content, migration, ID, or biometric data is sent or retained. Override-grade ID: issuer-signed mobile ID/ePassport chip verified on-device; plastic scan is weak Context only.</p><div class="grid"><article class="card"><h3>Enrollment</h3><label>First hardware key credential <input id="key1"></label><label>Second hardware key credential <input id="key2"></label><button type="button" onclick="checkKeys()">Check distinct keys</button><p id="keyOut" role="status"></p></article><article class="card"><h3>Queue</h3><label>Item <input id="queueItem"></label><button type="button" onclick="addItem('queueItem','queueList')">Add to queue</button><ul id="queueList"></ul></article><article class="card"><h3>Storage</h3><label>GB <input id="gb" type="number" min="0" step="0.0001" value="1.0001"></label><button type="button" onclick="quoteStorage()">Quote</button><p id="storageOut" role="status"></p></article><article class="card"><h3>Content</h3><label>Title <input id="contentItem"></label><button type="button" onclick="addItem('contentItem','contentList')">Add content</button><ul id="contentList"></ul></article><article class="card"><h3>Migration</h3><label>From <input id="migFrom"></label><label>To <input id="migTo"></label><button type="button" onclick="planMigration()">Plan migration</button><p id="migOut" role="status"></p></article><article class="card"><h3>Simulation</h3><label>ID kind <select id="idKind"><option value="plastic">Plastic card scan</option><option value="mobile">Issuer-signed mobile ID, on-device</option><option value="epassport">ePassport chip, on-device</option></select></label><button type="button" onclick="simulateId()">Simulate ID grade</button><p id="simOut" role="status"></p></article></div></section><script>function out(id,t){document.getElementById(id).textContent=t;} function checkKeys(){var a=document.getElementById('key1').value.trim();var b=document.getElementById('key2').value.trim();out('keyOut',(!a||!b)?'Both distinct hardware keys required.':(a===b?'Rejected: same hardware key cannot count twice.':'Distinct second hardware key accepted for roster21 Device8.'));} function addItem(i,l){var v=document.getElementById(i).value.trim();if(!v)return;var li=document.createElement('li');li.textContent=v;document.getElementById(l).appendChild(li);document.getElementById(i).value='';} function quoteStorage(){var gb=parseFloat(document.getElementById('gb').value||'0');var mb=Math.ceil(gb*1000);var billable=Math.max(mb-1000,0);var monthly=billable/1000*0.15;if(billable>0&&monthly<0.01)monthly=0.01;out('storageOut','Rounded up: '+mb+' MB; billable '+billable+' MB; $'+monthly.toFixed(2)+'/month, tax included, no refund, renewal prospective only.');} function planMigration(){out('migOut','Local plan only: '+document.getElementById('migFrom').value+' to '+document.getElementById('migTo').value+'; no live migration performed.');} function simulateId(){var k=document.getElementById('idKind').value;out('simOut',k==='plastic'?'Weak enrollment Context only; never override-grade.':'Override-grade when issuer-signed and verified on-device, with live face fresh challenge; no raw retention.');}</script></main></body></html>
+<section id="rulings-65c-77a"><h2>Rulings 65C-77A panels (local only, NOT_DEPLOYED)</h2>
+<p>Local-only demonstrations. No credential, queue, content, migration, ID, or biometric data is sent or retained. ID and hardware-key checks are scenarios, not cryptographic verification.</p>
+<div class="grid">
+<article class="card"><h3>Enrollment scenario</h3><label>First hardware key credential ID <input id="key1"></label><label>Second hardware key credential ID <input id="key2"></label><button type="button" onclick="checkKeys()">Compare IDs</button><p id="keyOut" role="status"></p></article>
+<article class="card"><h3>Local queue</h3><label>Item <input id="queueItem"></label><button type="button" onclick="addItem('queueItem','queueList')">Add locally</button><ul id="queueList"></ul></article>
+<article class="card"><h3>Annual storage quote</h3><label>GB <input id="gb" type="number" min="0" max="1000000000" step="0.000001" value="1.0001"></label><button type="button" onclick="quoteStorage()">Quote locally</button><p id="storageOut" role="status"></p></article>
+<article class="card"><h3>Local content list</h3><label>Title <input id="contentItem"></label><button type="button" onclick="addItem('contentItem','contentList')">Add locally</button><ul id="contentList"></ul></article>
+<article class="card"><h3>Migration plan scenario</h3><label>From <input id="migFrom"></label><label>To <input id="migTo"></label><button type="button" onclick="planMigration()">Show local plan</button><p id="migOut" role="status"></p></article>
+<article class="card"><h3>ID-grade scenario only</h3><label>ID kind <select id="idKind"><option value="plastic">Plastic card scan</option><option value="mobile">Issuer-signed mobile ID</option><option value="epassport">ePassport chip</option></select></label><button type="button" onclick="simulateId()">Explain requirements</button><p id="simOut" role="status"></p></article>
+</div></section>
+<script>
+function out(id,text){document.getElementById(id).textContent=text;}
+function checkKeys(){var first=document.getElementById('key1').value.trim();var second=document.getElementById('key2').value.trim();out('keyOut',(!first||!second)?'Enter two IDs.':(first===second?'Rejected: the same key cannot count twice.':'IDs differ. This does not validate hardware credentials.'));}
+function addItem(inputId,listId){var value=document.getElementById(inputId).value.trim();if(!value)return;var item=document.createElement('li');item.textContent=value;document.getElementById(listId).appendChild(item);document.getElementById(inputId).value='';}
+function annualQuoteMicro(gb){var mb=Math.ceil(gb*1000);return {mb:mb,micro:mb===0?0:Math.max(mb*450,10000)};}
+function quoteStorage(){var gb=Number(document.getElementById('gb').value);if(!Number.isFinite(gb)||gb<0||gb>1000000000){out('storageOut','Enter finite storage from 0 through 1,000,000,000 GB.');return;}var quote=annualQuoteMicro(gb);out('storageOut','Rounded up: '+quote.mb+' MB; annual quote $'+(quote.micro/1000000).toFixed(6)+'. Rate $0.45/GB/year; $0.01 minimum for nonzero storage; tax included, no refund, renewal changes prospective. Local quote only; NOT_DEPLOYED.');}
+function planMigration(){out('migOut','Scenario only: '+document.getElementById('migFrom').value+' to '+document.getElementById('migTo').value+'; no data was moved.');}
+function simulateId(){var kind=document.getElementById('idKind').value;if(kind==='plastic'){out('simOut','Scenario only: plastic scan is weak enrollment Context; never override-grade.');return;}out('simOut','Scenario only: '+(kind==='mobile'?'mobile ID':'ePassport')+' could be override-grade only after an actual issuer trust-anchor and on-device cryptographic check plus fresh live-face verification. No credential or trust anchor was checked here.');}
+</script>
 <section id="bav-ui-56a"><h2>Enrollment / Storage / BAV (56A, NOT_DEPLOYED)</h2>
-<p>Enroll identity before vault, funding, or storage. Storage $0.45/GB/year exact. Opaque encrypted bytes, chunked/resumable upload, per-account dedupe, download only no preview, label file type only.</p>
-<label>GB <input id=gb type=number value=10></label><button onclick="q.textContent=gb.value*0.45">Quote</button><span id=q></span>
-<input type=file id=up><button onclick="sim()">Simulate unsigned</button><span id=st></span>
-<p>Sharing only by bounded permit (recipient, expiry, max downloads, revocable). Send/receive custody yes; no exchange path; no NFT-use transfer. Signature only at final submission.</p></section>
-<script>function sim(){st.textContent=JSON.stringify({unsigned:true,local:true,signatureExposed:false,file:up.files[0]?.name,chunks:up.files[0]?Math.ceil(up.files[0].size/262144):0})}</script>
-<section id="rulings-58-60"><h2>58C-60A</h2><p>Cross-generation reuse allowed, no reuse block; replay risk plain. Hedama later separated button, no launch-core code. State ID Context replaces guardian; roster21 Body8 Device7 Knowledge2 Context4; raw ID/video never on-chain.</p><button disabled>Hedama (later)</button></section>
-<p>61A enrollment minimum 10: at least 3 Body, 2 Device, 2 Context.</p>
-<p>62A replacement delay 72h with notice; cancel by login/WOTS. Revoke instant.</p>
-<p>63A files: 90d grace, 90d export-only, then deletion-eligible. Recovery core never lapses.</p>
-<p>64A+B on-device live face, fresh challenge, no raw retention, plus third-party document verifier attestation. Raw ID/video/face never on-chain.</p>
+<p>Enrollment before vault, funding, or storage is a design gate. Storage is $0.45/GB/year, rounded up to MB, $0.01 minimum for nonzero use. Opaque encrypted bytes, chunked/resumable upload, per-account dedupe, download-only/no-preview are design requirements, not implemented services.</p>
+<label>GB <input id="gbBav" type="number" min="0" max="1000000000" step="0.000001" value="10"></label><button type="button" onclick="quoteBavStorage()">Quote locally</button><span id="bavQuote" role="status"></span>
+<label>Local file scenario <input type="file" id="up"></label><button type="button" onclick="sim()">Simulate unsigned</button><span id="st" role="status"></span>
+<p>Sharing permits are in-memory simulations only. Send/receive custody, exchange, and NFT-use rules are not implemented as live services. Signatures occur only in future final submission; no signing occurs here.</p></section>
+<script>function quoteBavStorage(){var gb=Number(document.getElementById('gbBav').value);if(!Number.isFinite(gb)||gb<0||gb>1000000000){document.getElementById('bavQuote').textContent='Enter a finite value from 0 through 1,000,000,000 GB.';return;}var quote=annualQuoteMicro(gb);document.getElementById('bavQuote').textContent='Rounded up: '+quote.mb+' MB; annual $'+(quote.micro/1000000).toFixed(6)+'. Local quote only; NOT_DEPLOYED.';}function sim(){var file=document.getElementById('up').files[0];document.getElementById('st').textContent=JSON.stringify({unsigned:true,local:true,signatureExposed:false,file:file?file.name:null,chunks:file?Math.ceil(file.size/262144):0});}</script>
+<section id="rulings-58-60"><h2>58C-60A</h2><p>Cross-generation reuse allowed; replay risk plain. Hezuendama is a separate later app and held. Current roster: Body8, Device8, Knowledge1 (PIN), Context4. Raw ID/video never on-chain.</p><button disabled>Hezuendama (held; later app)</button></section>
+<p>61A enrollment minimum 10: at least 3 Body, 2 Device, 2 Context; not a real enrollment gate in this prototype.</p>
+<p>62A replacement delay 72h with notice; cancellation/revocation are model rules, not live wallet operations.</p>
+<p>63A file lifecycle durations are design rules; no live stored-file retention or deletion service is implemented.</p>
+<p>64A+B fresh live-face and third-party document proof remain interfaces only. No selected issuer trust anchors, platform cryptography, credential revocation/status, or production live-face verifier is wired. Raw ID/video/face are not submitted by this prototype.</p>
+</main></body></html>

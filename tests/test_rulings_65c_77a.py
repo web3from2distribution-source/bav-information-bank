@@ -7,7 +7,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import pytest
 
-from bavib.identity_proof import BiometricVerifierAdapter, classify_id_evidence, verify_id_and_live_face
+from bavib.identity_proof import (
+    BiometricVerifierAdapter,
+    classify_id_evidence,
+    verify_id_and_live_face,
+    verify_trust_anchored_id_and_live_face,
+)
 from bavib.inputs import BY_ID, FAMILY_COUNTS, SLOTS, validate_distinct_hardware_keys
 from bavib.invariants import assert_invariants, check_invariants
 from bavib.pricing import quote_usd
@@ -59,18 +64,79 @@ def test_67a_68a_live_challenge_binding_expiry_replay_raw():
     assert not plastic.ok and plastic.grade == "context_only_weak_enrollment"
 
 
+def test_67a_trust_anchor_orchestration_requires_injected_verifier():
+    class MobileVerifier:
+        def __init__(self, result):
+            self.result = result
+            self.calls = []
+
+        def verify_on_device(self, evidence, challenge):
+            self.calls.append((evidence, challenge))
+            return self.result
+
+    challenge = _adapter().issue_challenge(
+        "vault-1", "session-1", 3, ttl_seconds=60, now=1000
+    )
+    absent = verify_trust_anchored_id_and_live_face(
+        id_kind="issuer_signed_mobile_id",
+        evidence={"credential": "local-reference"},
+        adapter=_adapter(),
+        challenge=challenge,
+        vault_id="vault-1",
+        session_id="session-1",
+        epoch=3,
+        now=1001,
+    )
+    assert not absent.ok and absent.reason == "mobile_id_trust_anchor_unconfigured"
+
+    verifier = MobileVerifier(True)
+    result = verify_trust_anchored_id_and_live_face(
+        id_kind="issuer_signed_mobile_id",
+        evidence={"credential": "local-reference"},
+        mobile_id_verifier=verifier,
+        adapter=_adapter(),
+        challenge=challenge,
+        vault_id="vault-1",
+        session_id="session-1",
+        epoch=3,
+        now=1001,
+    )
+    assert result.ok and result.grade == "override_grade"
+    assert verifier.calls == [({"credential": "local-reference"}, challenge)]
+
+    failed = verify_trust_anchored_id_and_live_face(
+        id_kind="epassport_chip",
+        evidence={"chip_proof": "local-reference"},
+        epassport_verifier=MobileVerifier(False),
+        adapter=_adapter(),
+        challenge=challenge,
+        vault_id="vault-1",
+        session_id="session-1",
+        epoch=3,
+        now=1001,
+    )
+    assert not failed.ok and failed.reason == "issuer_verification_failed"
+
+
 def test_70a_invariants_true_handler():
     assert check_invariants() == []
     assert assert_invariants() is True
 
 
-def test_76_storage_mechanics():
-    free = quote_usd("1")
-    assert free["monthly_usd"] == Decimal("0.00") and free["minimum_applied"] is False
+def test_25a_76_annual_storage_quote_and_mechanics():
+    full_gb = quote_usd("1")
+    assert full_gb["annual_usd"] == Decimal("0.45")
+    assert full_gb["minimum_applied"] is False
     tiny = quote_usd("1.0001")
     assert tiny["total_mb_rounded_up"] == Decimal("1001")
-    assert tiny["billable_mb"] == Decimal("1")
-    assert tiny["monthly_usd"] == Decimal("0.01") and tiny["minimum_applied"] is True
+    assert tiny["billable_mb"] == Decimal("1001")
+    assert tiny["annual_usd"] == Decimal("0.45045")
+    minimum = quote_usd("0.0001")
+    assert minimum["total_mb_rounded_up"] == Decimal("1")
+    assert minimum["annual_usd"] == Decimal("0.01")
+    assert minimum["minimum_applied"] is True
     assert tiny["tax_included"] is True and tiny["refundable"] is False
     assert tiny["renewal_prospective_only"] is True
-    assert quote_usd("11")["monthly_usd"] == Decimal("1.50")
+    assert quote_usd("10")["annual_usd"] == Decimal("4.5")
+    assert quote_usd("100")["annual_usd"] == Decimal("45")
+    assert quote_usd("1000")["annual_usd"] == Decimal("450")

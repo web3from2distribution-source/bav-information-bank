@@ -1,9 +1,14 @@
-# Review 30–60 — 36 passes, 2026-12-24
+# Historical review 30–60 — 36 passes, 2026-12-24
+
+This dated review is not a current implementation inventory. Its prior
+pricing, roster, and test claims were superseded by later rulings and
+must not be relied on for current pricing or deployment readiness.
 
 Proof-first. Rulings held: login 3 Body+Device+Context chosen from 21,
-Knowledge recovery-only, plain any-7-of-21 recovery, $0.15/GB/month
-first GB free, USDC Polygon primary / Stripe placeholder, proprietary.
-No deploy, push, contact, or spend. Solidity compile unrun (no solc).
+Knowledge recovery-only, plain any-7-of-21 recovery, current
+$0.45/GB/year pricing under rulings 25A/76, USDC Polygon primary /
+Stripe placeholder, proprietary. No deployment, gas, signing, release,
+or external contact.
 
 Severity: C critical, H high, M medium, L low. FP = false positive.
 
@@ -27,8 +32,8 @@ Severity: C critical, H high, M medium, L low. FP = false positive.
 | 16 | Adapter replay | deterministic unsalted, any token | FIX challenge+account bound, token ≥16 |
 | 17 | Voice exclusion | slot + payload rejected | none |
 | 18 | Gmail root | payload rejected; variant bypass | FIX via pass 13 |
-| 19 | Pricing table | $0/1.35/14.85/149.85 exact | none |
-| 20 | Pricing rounding | fractional GB $0.00 vs debit 150µ mismatch | FIX micro quote aligns, half-up, bool/cap |
+| 19 | Historical pricing table | Superseded by rulings 25A/76 | current $0.45/GB/year; see docs/PRICING.md |
+| 20 | Historical pricing rounding | Superseded by rulings 25A/76 | whole-MB annual quote and $0.01 minimum |
 | 21 | Debit mandate caps | per/total/expiry/revoke ok | none |
 | 22 | Mandate replace | spent reset to 0 | FIX spent carries (Py+Sol) |
 | 23 | Invoice duplicate | global collision across payers | FIX scoped per payer (Py+Sol) |
