@@ -124,7 +124,7 @@ contract BavibDebitLedger {
     /// Monthly storage quote in micro-USD. First GB free.
     function quoteMonthlyMicro(uint256 milliGb) public pure returns (uint256) {
         if (milliGb <= FREE_MILLI_GB) return 0;
-        return (milliGb - FREE_MILLI_GB) * PRICE_MICRO_PER_MILLI_GB;
+        uint256 q = (milliGb - FREE_MILLI_GB) * PRICE_MICRO_PER_MILLI_GB; return q < 10_000 ? 10_000 : q; // ruling 76 minimum
     }
 
     /// Payer tops up prepaid USDC balance. Requires prior ERC-20

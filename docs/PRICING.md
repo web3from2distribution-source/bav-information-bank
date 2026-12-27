@@ -38,7 +38,7 @@ biometrics/templates; commitments only on-chain.
   must not be sold as results until loss-mode testing + independent audit
   sign the exact claim.
 - **Weakest-7 risk plain:** plain any-7 means the easiest 7 can recover
-  (weakest 7 weigh 51, advisory-weak). Delay/notice/cancel and revocation
+  (weakest 7 recomputed 46, advisory-weak). Delay/notice/cancel and revocation
   are the remaining guards; correlation is not modeled.
 - **Margins unknown.** Storage, bandwidth, support, payment, chain/gas and
   audit costs are not established here — no invented costs, no profit claim.

@@ -15,6 +15,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install pytest
-      - run: python -m pytest -q tests/test_rulings_65c_77a.py
+      - run: python -m pytest -q tests/
       - run: PYTHONPATH=src python -c "from bavib.invariants import assert_invariants; assert_invariants(); print('invariants ok')"
       - run: python tools/mutant_check.py

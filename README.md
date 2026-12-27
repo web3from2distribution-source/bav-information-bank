@@ -1,3 +1,5 @@
+> **Rulings 1-80 / NOT_DEPLOYED (2026-12-27):** 78A plain source public scrutiny only, ESTP9 separate. 79 dbprecept first. 80 grants/fintech HELD - no submit/outreach. Tim EVM replaces Luna (historical Luna mentions are history only); no Tim release. Hezuendama held as a later separate app. See `docs/RULINGS-78A-80.md`. This banner does not claim deployment readiness.
+
 > RULINGS 65C-77A SUPERSEDE contrary below (see docs/RULINGS-65C-77A.md; NOT_DEPLOYED): roster21 Body8 Device8 Knowledge1(PIN) Context4, second distinct hardware key, override-grade ID issuer-signed mobile ID/ePassport chip on-device (plastic scan weak Context only), storage round-up MB/$0.01 minimum/no refund/tax included/renewal prospective. Earlier rulings 15-34/50/60 also supersede contrary below: any 7 incl 2 Body immediate, 72h override only, $0.45/GB/year exact src/bavib/rulings.py, enrollment before vault/funding/storage, MetaMask quick-open only, raw ID/video never on-chain. Open enrollment minimum/replacement delay/roster/verifier.
 # BAV Information Bank
 

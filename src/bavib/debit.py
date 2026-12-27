@@ -30,7 +30,8 @@ def _name(v, name):
 def quote_monthly_micro(milli_gb: int) -> int:
     if isinstance(milli_gb, bool) or not isinstance(milli_gb, int) or milli_gb < 0:
         raise DebitError("milli_gb must be a non-negative int")
-    return max(milli_gb - FREE_MILLI_GB, 0) * PRICE_MICRO_PER_MILLI_GB
+    billable = max(milli_gb - FREE_MILLI_GB, 0) * PRICE_MICRO_PER_MILLI_GB
+    return max(billable, 10_000) if billable else 0  # ruling 76 minimum
 
 
 @dataclass

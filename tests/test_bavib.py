@@ -297,7 +297,7 @@ class ReviewFixTests(unittest.TestCase):
     def test_pricing_micro_aligns_debit(self):
         from bavib.debit import quote_monthly_micro
         self.assertEqual(quote_usd("10")["monthly_micro_usd"], quote_monthly_micro(10_000))
-        self.assertEqual(quote_usd("1.001")["monthly_micro_usd"], 150)
+        self.assertEqual(quote_usd("1.001")["monthly_micro_usd"], 10_000)
         with self.assertRaises(ValueError): quote_usd(True)
     def test_stripe_whitespace_not_credentials(self):
         from bavib.payments import stripe_status

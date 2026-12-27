@@ -15,7 +15,7 @@ recovery only".
   (overwrites 6+6 / 7-of-12): **any 7 distinct enrolled/live variables
   mount to recover.** Weight/families/hardware/liveness are advisory
   scoring shown, never blocking. Delay+notice, cancellable, revocation
-  re-checked. **Weakest-7 risk plain: weakest 7 (weight 51) CAN recover.**
+  re-checked. **Weakest-7 risk plain: weakest 7 recomputed 46) CAN recover.**
 
 ## The 4 families (21 options, counts sum to 21)
 
