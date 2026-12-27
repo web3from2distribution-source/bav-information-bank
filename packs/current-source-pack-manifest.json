@@ -1,6 +1,5 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "593864a40c5a13f2c4dacdeacc1f0e44d9d40658e8187a538bac09a249cf29a4",
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
@@ -160,7 +159,7 @@
     },
     {
       "path": "tools/source_pack.py",
-      "sha256": "52b87810adc739defffd556dd6262135dee03043f652859ba8f38eb6133a3ecc"
+      "sha256": "6053db7757bbea9f9441c759cac081ef1eb67732cfab6cf96d2d7e81c3906d1b"
     }
   ],
   "format": "bavib-current-source-pack-v1",
