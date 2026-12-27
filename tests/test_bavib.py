@@ -13,7 +13,7 @@ LOGIN3 = list(EXAMPLE_LOGIN_SET)  # face(Body)+passkey(Device)+touch(Context)
 def proofs(r, ids): return {i: r.enrollments[i].commitment for i in ids}
 def reg():
     r = Registry(ACCT, threshold_weight=60, delay_seconds=100)
-    for sid in GOOD7 + ["recovery_code_hash","pin_knowledge","uwb_proximity",
+    for sid in GOOD7 + ["offline_knowledge_hash","pin_knowledge","uwb_proximity",
                         "touch_dynamics","gait_motion"]:
         r.enroll(sid, H("c-"+sid), now=1000)
     return r
@@ -63,8 +63,8 @@ class T(unittest.TestCase):
         self.assertEqual(r.execute_recovery("w", now=2).status, "executed")
     def test_any7_no_hardware_or_no_liveness_accepted(self):
         r = reg()
-        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","recovery_code_hash"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","recovery_code_hash"])).status, "pending")
-        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","recovery_code_hash","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","recovery_code_hash","pin_knowledge","uwb_proximity"])).status, "pending")
+        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","offline_knowledge_hash"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","offline_knowledge_hash"])).status, "pending")
+        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"])).status, "pending")
     def test_pricing_triple_first_gb_free(self):
         from decimal import Decimal
         self.assertEqual(quote_usd(1)["monthly_usd"], Decimal("0.00"))
@@ -117,7 +117,7 @@ class T(unittest.TestCase):
         with self.assertRaises(ValueError): validate_login_set(LOGIN3[:2])
         with self.assertRaises(ValueError): r.choose_login_set(LOGIN3)  # no overwrite
     def test_knowledge_recovery_only_never_login(self):
-        for know in ("pin_knowledge", "recovery_code_hash"):
+        for know in ("pin_knowledge", "offline_knowledge_hash"):
             with self.assertRaises(ValueError):  # Knowledge cannot replace Context
                 validate_login_set(["face_unlock_attest","passkey_webauthn",know])
             with self.assertRaises(ValueError):  # nor be a 4th login thing
@@ -125,7 +125,7 @@ class T(unittest.TestCase):
         # ...but Knowledge still counts in the 7-of-21 recovery pool:
         r = reg()
         ev = r.evaluate(["passkey_webauthn","face_unlock_attest","nfc_tag",
-                         "guardian_approval","recovery_code_hash",
+                         "guardian_approval","offline_knowledge_hash",
                          "pin_knowledge","device_attestation"])
         self.assertIn("knowledge_secret", ev["families"])
     def test_login_3_chosen_from_the_21_vars_224_sets(self):

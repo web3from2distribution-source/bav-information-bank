@@ -31,7 +31,7 @@ each in exactly one of 4 families (8+7+2+4=21, below).
 - **LOGIN = 3 things chosen by the user from the 21 vars: 1 Body +
   1 Device + 1 Context, all 3 required, no substitutes** (a same-family
   substitute does not log in; that path is recovery). **Knowledge
-  (recovery code/PIN) is recovery-only, never login.** Example
+  (offline knowledge variable/PIN) is recovery-only, never login.** Example
   phone-first login set: face unlock attestation (Body) +
   passkey/WebAuthn (Device) + touch dynamics (Context). Changing the
   login 3 requires proving the current login 3; executing recovery
@@ -66,7 +66,7 @@ Each option belongs to **exactly one** family:
 |---|---|---|
 | **Body / biometric** (`body_biometric`) | **8** | Traits/body signals sensed on-device; presence/liveness signal, not a secret, cannot rotate |
 | **Device / hardware possession** (`device_hardware_possession`) | **7** | Something held: secure element, key, tag, attested device |
-| **Knowledge / secret** (`knowledge_secret`) | **2** | Something known/kept offline: PIN/passphrase, recovery code (hash only) |
+| **Knowledge / secret** (`knowledge_secret`) | **2** | Something known/kept offline: PIN/passphrase, offline knowledge variable (hash only) |
 | **Context / behavior / attestation** (`context_behavior_attestation`) | **4** | How/where acting, or another party attesting: gait, touch, coarse context, guardian |
 | **Total** | **21** | 8 + 7 + 2 + 4 |
 
@@ -89,7 +89,7 @@ statement hashed, "commitment" = salted hash of a local match result.
 | 5 | Face unlock attestation | Priority / body | Body/biometric | yes | 20 | proven (local unlock) | attestation hash | Correlates with passkey unlock event on same phone — count once per unlock | Presentation/injection attacks; aging/injury drift |
 | 6 | Fingerprint unlock attestation | Priority / body | Body/biometric | yes | 20 | proven (local unlock) | attestation hash | Distinct trait from face; same-device correlation remains | Worn print/sensor failure; trait permanent, template revocable |
 | 7 | Phone hardware attestation (TEE/SE) | Priority / data | Device/hardware possession | yes | 20 | proven | attestation hash | Proves genuine device class, not person; correlates with ranks 1, 5, 6 | Attestation-key compromise is vendor risk; changes on new phone |
-| 8 | Offline recovery code | Priority / data | Knowledge/secret | yes (paper) | 20 | proven | commitment hash | Fully independent of phone/body if stored offline | Theft/copy = bearer risk; rotatable, single-use |
+| 8 | Offline offline knowledge variable | Priority / data | Knowledge/secret | yes (paper) | 20 | proven | commitment hash | Fully independent of phone/body if stored offline | Theft/copy = bearer risk; rotatable, single-use |
 | 9 | Iris, where hardware exists | Priority* / body | Body/biometric | yes* | 15 | partial | attestation hash | Distinct trait; availability is device-dependent | Capture quality varies; trait stable |
 | 10 | Palm-vein via accessory | Alternate / body | Body/biometric | accessory | 15 | partial | attestation hash | Distinct trait + separate sensor breaks phone correlation | Harder to lift than surface traits; accessory dependence |
 | 11 | UWB secure ranging proximity | Alternate / data | Device/hardware possession | yes* | 15 | proven (proximity) | attestation hash | Proximity, not identity; correlates with tag possession | Distance-reduction attacks published; not a person proof |
@@ -97,7 +97,7 @@ statement hashed, "commitment" = salted hash of a local match result.
 | 13 | PPG via camera/flash | Priority / body | Body/biometric | yes | 10 | partial | commitment hash | Body signal, but correlates with ECG (same pulse system) | Longitudinal collapse measured; assist only, never carries |
 | 14 | ECG via watch/accessory | Alternate / body | Body/biometric | accessory | 10 | partial | commitment hash | Correlates with PPG; separate sensor helps | Replay spoof proven (81% same-device); liveness required |
 | 15 | Human-body-communication touch channel | Alternate / data | Device/hardware possession | accessory | 10 | partial | attestation hash | Transport, not identity; correlates with touch event | Leakage measured — "stays in body" is contradicted; encrypt |
-| 16 | PIN / passphrase | Priority / data | Knowledge/secret | yes | 10 | proven | commitment hash | Independent knowledge; correlates with recovery code if stored together — forbid co-storage | Guessable — rate-limit; never sole factor; rotatable |
+| 16 | PIN / passphrase | Priority / data | Knowledge/secret | yes | 10 | proven | commitment hash | Independent knowledge; correlates with offline knowledge variable if stored together — forbid co-storage | Guessable — rate-limit; never sole factor; rotatable |
 | 17 | Gait / motion pattern | Priority / body | Context/behavior/attestation | yes | 8 | partial | commitment hash | Behavioral; correlates with location/context routine | Injury/context changes it; weak alone by design |
 | 18 | Touch / typing dynamics (no content) | Priority / body | Context/behavior/attestation | yes | 8 | partial | commitment hash | Behavioral; no typed content recorded, ever | Mimicry/injection; drifts; assist only |
 | 19 | Bioimpedance / capacitive signature | Alternate / body | Body/biometric | yes | 5 | speculative | commitment hash | Small-N distinctness; unknown correlation with PPG/ECG | Population/longitudinal proof missing; research weight only |

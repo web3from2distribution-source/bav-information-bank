@@ -16,7 +16,7 @@ Knowledge recovery only"):
 - **LOGIN = 3 things — 1 Body/biometric + 1 Device/hardware possession +
   1 Context/behavior/attestation** — **chosen by the user from the 21
   variables** at enrollment, **all 3 required** for normal login, no
-  substitutes. **Knowledge/secret (offline recovery code, PIN) is
+  substitutes. **Knowledge/secret (offline knowledge variable, PIN) is
   recovery-only, never login.** 8×7×4 = 224 possible login sets.
   Example (phone-first): face unlock attestation (Body) +
   passkey/WebAuthn (Device) + touch dynamics (Context).

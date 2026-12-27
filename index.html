@@ -44,7 +44,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 
 <section class="grid" aria-label="Login and recovery diagrams">
 <article class="card"><h2>Login — 3, chosen from the 21</h2>
-<p>One Body, one Device, one Context. All three required. No substitutes. Knowledge (recovery code, PIN) is recovery-only — never login.</p>
+<p>One Body, one Device, one Context. All three required. No substitutes. Knowledge (offline knowledge variable, PIN) is recovery-only — never login.</p>
 <div class="four">
 <div class="slot"><b aria-hidden="true">●</b>Body<span>e.g. face attestation</span></div>
 <div class="slot"><b aria-hidden="true">◆</b>Device<span>e.g. passkey</span></div>
@@ -60,7 +60,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <circle class="dot sel" cx="279.2" cy="113.2" r="13"><title>5. Face unlock attestation — Body, weight 20, proven · local unlock</title></circle><text class="num" x="279.2" y="116.7">5</text>
 <circle class="dot sel" cx="287.6" cy="150.4" r="13"><title>6. Fingerprint attestation — Body, weight 20, proven · local unlock</title></circle><text class="num" x="287.6" y="153.9">6</text>
 <circle class="dot sel" cx="284.8" cy="188.5" r="13"><title>7. Phone hardware attestation — Device, weight 20, proven</title></circle><text class="num" x="284.8" y="192.0">7</text>
-<circle class="dot" cx="270.9" cy="224.0" r="13"><title>8. Offline recovery code — Knowledge, weight 20, proven</title></circle><text class="num" x="270.9" y="227.5">8</text>
+<circle class="dot" cx="270.9" cy="224.0" r="13"><title>8. Offline offline knowledge variable — Knowledge, weight 20, proven</title></circle><text class="num" x="270.9" y="227.5">8</text>
 <circle class="dot" cx="247.1" cy="253.8" r="13"><title>9. Iris — Body, weight 15, partial</title></circle><text class="num" x="247.1" y="257.3">9</text>
 <circle class="dot" cx="215.5" cy="275.3" r="13"><title>10. Palm-vein — Body, weight 15, partial</title></circle><text class="num" x="215.5" y="278.8">10</text>
 <circle class="dot" cx="179.1" cy="286.6" r="13"><title>11. UWB ranging — Device, weight 15, proven · proximity</title></circle><text class="num" x="179.1" y="290.1">11</text>
@@ -81,7 +81,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 </section>
 
 <section><h2>Proof tiers, honest</h2><div class="tiers">
-<div class="tier"><h3>Proven</h3><p>Passkeys, hardware keys, NFC secure elements, local face/finger unlock, recovery codes — in their proven roles only.</p></div>
+<div class="tier"><h3>Proven</h3><p>Passkeys, hardware keys, NFC secure elements, local face/finger unlock, offline knowledge variables — in their proven roles only.</p></div>
 <div class="tier"><h3>Partial</h3><p>Iris, palm-vein, PPG, ECG, gait, touch — distinctive in places, permanence and spoof limits measured.</p></div>
 <div class="tier"><h3>Speculative</h3><p>Bioimpedance signature and EEG. Far reaches, kept labeled — they count toward any-7 at low advisory weight — risk plain.</p></div>
 </div></section>
@@ -115,7 +115,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <tr><td>5</td><td>Face unlock attestation</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>20</td><td>proven · local unlock</td></tr>
 <tr><td>6</td><td>Fingerprint attestation</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>20</td><td>proven · local unlock</td></tr>
 <tr><td>7</td><td>Phone hardware attestation</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>20</td><td>proven</td></tr>
-<tr><td>8</td><td>Offline recovery code</td><td><span class="mark know" aria-hidden="true">■</span> Knowledge</td><td>20</td><td>proven</td></tr>
+<tr><td>8</td><td>Offline offline knowledge variable</td><td><span class="mark know" aria-hidden="true">■</span> Knowledge</td><td>20</td><td>proven</td></tr>
 <tr><td>9</td><td>Iris</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>15</td><td>partial</td></tr>
 <tr><td>10</td><td>Palm-vein</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>15</td><td>partial</td></tr>
 <tr><td>11</td><td>UWB ranging</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>15</td><td>proven · proximity</td></tr>
@@ -134,3 +134,9 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <footer><p>Sealed like a signet. Kept like a ledger.</p>
 <p>Copyright © 2026 Arshad Khalil Redd / DBPrecept. All rights reserved. Proprietary — viewing this page grants no license.</p></footer>
 </main></body></html>
+<section id="bav-ui-56a"><h2>Enrollment / Storage / BAV (56A, NOT_DEPLOYED)</h2>
+<p>Enroll identity before vault, funding, or storage. Storage $0.45/GB/year exact. Opaque encrypted bytes, chunked/resumable upload, per-account dedupe, download only no preview, label file type only.</p>
+<label>GB <input id=gb type=number value=10></label><button onclick="q.textContent=gb.value*0.45">Quote</button><span id=q></span>
+<input type=file id=up><button onclick="sim()">Simulate unsigned</button><span id=st></span>
+<p>Sharing only by bounded permit (recipient, expiry, max downloads, revocable). Send/receive custody yes; no exchange path; no NFT-use transfer. Signature only at final submission.</p></section>
+<script>function sim(){st.textContent=JSON.stringify({unsigned:true,local:true,signatureExposed:false,file:up.files[0]?.name,chunks:up.files[0]?Math.ceil(up.files[0].size/262144):0})}</script>

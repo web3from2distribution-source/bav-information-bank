@@ -3,7 +3,7 @@
 Context, Knowledge recovery only".
 LOGIN = 3 things chosen by the user at enrollment FROM THE 21 VARIABLES:
 exactly 1 Body + 1 Device + 1 Context, all 3 required for normal login.
-Knowledge (offline recovery code / PIN) is RECOVERY-ONLY, never login.
+Knowledge (offline knowledge variable / PIN) is RECOVERY-ONLY, never login.
 No substitutes at login; nothing outside the 21 can be a login thing.
 RECOVERY = the 21-variable pool (body 8 + device 7 + knowledge 2 +
 context 4), ANY 7 of 21 mount to recover, all 4 families in pool.
@@ -19,7 +19,7 @@ import hashlib
 FAMILIES = {
     "body_biometric": "Body / biometric — traits and body signals sensed on-device; presence/liveness signal, not a secret, cannot rotate.",
     "device_hardware_possession": "Device / hardware possession — something held: secure element, key, tag, attested device.",
-    "knowledge_secret": "Knowledge / secret — something known or kept offline: PIN/passphrase, recovery code (hash only).",
+    "knowledge_secret": "Knowledge / secret — something known or kept offline: PIN/passphrase, offline knowledge variable (hash only).",
     "context_behavior_attestation": "Context / behavior / attestation — how/where acting, or another party attesting: gait, touch, coarse context, guardian.",
 }
 FAMILY_COUNTS = {"body_biometric": 8, "device_hardware_possession": 7,
@@ -61,7 +61,7 @@ SLOTS: tuple[InputSlot, ...] = (
     InputSlot("hbc_touch","Human-body-communication touch channel","device_hardware_possession",False,"partial",10,"attestation hash","Transport only; leakage measured, encrypt.",False,False),
     InputSlot("seal_tag_qr","Physical seal/signet tag (NFC/QR read)","device_hardware_possession",True,"proven",15,"commitment hash","Ancient-seal precedent; copyable if QR-only.",False,False),
     InputSlot("guardian_approval","Guardian approval (delayed, cancellable)","context_behavior_attestation",True,"proven",25,"attestation hash","Social recovery; collusion/coercion risk.",False,False),
-    InputSlot("recovery_code_hash","Offline recovery code (hash only)","knowledge_secret",True,"proven",20,"commitment hash","Paper/offline; loss/theft path required.",False,False),
+    InputSlot("offline_knowledge_hash","Offline offline knowledge variable (hash only)","knowledge_secret",True,"proven",20,"commitment hash","Paper/offline; loss/theft path required.",False,False),
     InputSlot("pin_knowledge","PIN / passphrase knowledge factor","knowledge_secret",True,"proven",10,"commitment hash","Rate-limited; never sole factor.",False,False),
     InputSlot("location_context","Coarse location/context signal","context_behavior_attestation",True,"partial",5,"commitment hash","Weak, privacy-sensitive; coarse only, opt-in.",False,False),
     InputSlot("eeg_accessory","EEG via accessory","body_biometric",False,"speculative",5,"commitment hash","Lab only; permanence weak.",False,True),
@@ -102,7 +102,7 @@ def validate_login_set(slot_ids) -> dict:
         slot = validate_slot_id(sid)
         if slot.family == RECOVERY_ONLY_FAMILY:
             raise ValueError("Knowledge is recovery-only, never login "
-                             "(recovery code/PIN cannot be a login thing)")
+                             "(offline knowledge variable/PIN cannot be a login thing)")
         if slot.family in by_family:
             raise ValueError(f"login takes exactly 1 Body + 1 Device + 1 Context; "
                              f"{slot.family} given twice")
