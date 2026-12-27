@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.24;
 
-/// BAV Information Bank space governor: provider-independent price scale.
+/// NOT_DEPLOYED. BAV Information Bank space governor: provider-independent price scale.
 /// $0.45/GB/year, rounded up to MB with the ruling's $0.01 minimum.
 /// Non-custodial: governs space accounting only, never content or keys.
 interface IERC20 {

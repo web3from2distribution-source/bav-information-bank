@@ -20,3 +20,5 @@ record must cite the sibling repo's verified build artifacts while
 remaining NOT_DEPLOYED until separately authorized.
 
 Readiness is not claimed by this record. Remaining blockers must be listed plainly in the readiness report for this repo.
+
+WOTS factory size: no current compiled size evidence in this repo; exact values pending, not invented.
