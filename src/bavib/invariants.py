@@ -39,7 +39,7 @@ def check_invariants() -> list[str]:
     except ValueError:
         pass
     knowledge = [s.slot_id for s in SLOTS if s.family == "knowledge_secret"]
-    if knowledge != ["pin"]:
+    if knowledge != ["pin_knowledge"]:
         failures.append(f"knowledge_not_pin_only:{knowledge}")
     if classify_id_evidence("plastic_card_scan", issuer_signed=True, verified_on_device=True) == "override_grade":
         failures.append("plastic_scan_override_grade")
