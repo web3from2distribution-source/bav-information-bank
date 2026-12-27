@@ -11,9 +11,9 @@ from .identity_proof import classify_id_evidence
 from .inputs import BY_ID, FAMILY_COUNTS, HARDWARE_KEY_SLOT_IDS, SLOTS, validate_distinct_hardware_keys
 
 EXPECTED_FAMILY_COUNTS = {
-    "body_biometric_liveness": 8,
+    "body_biometric": 8,
     "device_hardware_possession": 8,
-    "knowledge": 1,
+    "knowledge_secret": 1,
     "context_behavior_attestation": 4,
 }
 
@@ -38,7 +38,7 @@ def check_invariants() -> list[str]:
         failures.append("same_hardware_key_counted_twice")
     except ValueError:
         pass
-    knowledge = [s.slot_id for s in SLOTS if s.family == "knowledge"]
+    knowledge = [s.slot_id for s in SLOTS if s.family == "knowledge_secret"]
     if knowledge != ["pin"]:
         failures.append(f"knowledge_not_pin_only:{knowledge}")
     if classify_id_evidence("plastic_card_scan", issuer_signed=True, verified_on_device=True) == "override_grade":
