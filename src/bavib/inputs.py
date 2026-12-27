@@ -60,7 +60,7 @@ SLOTS: tuple[InputSlot, ...] = (
     InputSlot("bioimpedance","Bioimpedance / capacitive signature","body_biometric",True,"speculative",5,"commitment hash","Small-N research; counts toward any-7, advisory weight low.",False,False),
     InputSlot("hbc_touch","Human-body-communication touch channel","device_hardware_possession",False,"partial",10,"attestation hash","Transport only; leakage measured, encrypt.",False,False),
     InputSlot("seal_tag_qr","Physical seal/signet tag (NFC/QR read)","device_hardware_possession",True,"proven",15,"commitment hash","Ancient-seal precedent; copyable if QR-only.",False,False),
-    InputSlot("guardian_approval","Guardian approval (delayed, cancellable)","context_behavior_attestation",True,"proven",25,"attestation hash","Social recovery; collusion/coercion risk.",False,False),
+    InputSlot("state_id_context","State ID context (delayed, cancellable)","context_behavior_attestation",True,"proven",25,"attestation hash","Social recovery; collusion/coercion risk.",False,False),
     InputSlot("offline_knowledge_hash","Offline offline knowledge variable (hash only)","knowledge_secret",True,"proven",20,"commitment hash","Paper/offline; loss/theft path required.",False,False),
     InputSlot("pin_knowledge","PIN / passphrase knowledge factor","knowledge_secret",True,"proven",10,"commitment hash","Rate-limited; never sole factor.",False,False),
     InputSlot("location_context","Coarse location/context signal","context_behavior_attestation",True,"partial",5,"commitment hash","Weak, privacy-sensitive; coarse only, opt-in.",False,False),

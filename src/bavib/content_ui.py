@@ -25,3 +25,6 @@ class SharingPermit:
   self.used+=1; return simulate_unsigned("download")
 def enrollment_gate(enrolled): return {"can_create_vault":bool(enrolled),"can_fund":bool(enrolled),"can_store":bool(enrolled)}
 PREVIEW=False; DOWNLOAD_ONLY=True; SEND_RECEIVE_CUSTODY=True
+# 61A enroll minimum 10: at least 3 Body, 2 Device, 2 Context
+def enrollment_ok(counts):
+ return sum(counts.values())>=10 and counts.get("body",0)>=3 and counts.get("device",0)>=2 and counts.get("context",0)>=2

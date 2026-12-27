@@ -58,7 +58,7 @@ $0.05 space-governor price) — see [PRICING.md](PRICING.md).
 | 14 | Bioimpedance / capacitive signature | Body/biometric | yes | speculative | 5 | commitment hash | Small-N research; counts toward any-7, advisory weight low. |
 | 15 | Human-body-communication touch channel | Device/hardware possession | accessory/no | partial | 10 | attestation hash | Transport only; leakage measured, encrypt. |
 | 16 | Physical seal/signet tag (NFC/QR read) | Device/hardware possession | yes | proven | 15 | commitment hash | Ancient-seal precedent; copyable if QR-only. |
-| 17 | Guardian approval (delayed, cancellable) | Context/behavior/attestation | yes | proven | 25 | attestation hash | Social recovery; collusion/coercion risk. |
+| 17 | State ID context (delayed, cancellable) | Context/behavior/attestation | yes | proven | 25 | attestation hash | Social recovery; collusion/coercion risk. |
 | 18 | Offline offline knowledge variable (hash only) | Knowledge/secret | yes | proven | 20 | commitment hash | Paper/offline; loss/theft path required. |
 | 19 | PIN / passphrase knowledge factor | Knowledge/secret | yes | proven | 10 | commitment hash | Rate-limited; never sole factor. |
 | 20 | Coarse location/context signal | Context/behavior/attestation | yes | partial | 5 | commitment hash | Weak, privacy-sensitive; coarse only, opt-in. |

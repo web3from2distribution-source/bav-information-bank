@@ -7,7 +7,7 @@ from bavib.commitments import ForbiddenDataError
 H = lambda s: hashlib.sha256(s.encode()).hexdigest()
 ACCT = H("account-1")
 
-GOOD7 = ["passkey_webauthn","face_unlock_attest","nfc_tag","guardian_approval",
+GOOD7 = ["passkey_webauthn","face_unlock_attest","nfc_tag","state_id_context",
          "ppg_camera","finger_unlock_attest","device_attestation"]  # 7-of-21, weight 150
 LOGIN3 = list(EXAMPLE_LOGIN_SET)  # face(Body)+passkey(Device)+touch(Context)
 def proofs(r, ids): return {i: r.enrollments[i].commitment for i in ids}
@@ -63,8 +63,8 @@ class T(unittest.TestCase):
         self.assertEqual(r.execute_recovery("w", now=2).status, "executed")
     def test_any7_no_hardware_or_no_liveness_accepted(self):
         r = reg()
-        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","offline_knowledge_hash"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","guardian_approval","ppg_camera","device_attestation","offline_knowledge_hash"])).status, "pending")
-        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","guardian_approval","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"])).status, "pending")
+        self.assertEqual(r.propose_recovery("x", ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","offline_knowledge_hash"], now=2, proofs=proofs(r, ["face_unlock_attest","finger_unlock_attest","nfc_tag","state_id_context","ppg_camera","device_attestation","offline_knowledge_hash"])).status, "pending")
+        self.assertEqual(r.propose_recovery("y", ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"], now=2, proofs=proofs(r, ["passkey_webauthn","nfc_tag","state_id_context","device_attestation","offline_knowledge_hash","pin_knowledge","uwb_proximity"])).status, "pending")
     def test_pricing_triple_first_gb_free(self):
         from decimal import Decimal
         self.assertEqual(quote_usd(1)["monthly_usd"], Decimal("0.00"))
@@ -125,7 +125,7 @@ class T(unittest.TestCase):
         # ...but Knowledge still counts in the 7-of-21 recovery pool:
         r = reg()
         ev = r.evaluate(["passkey_webauthn","face_unlock_attest","nfc_tag",
-                         "guardian_approval","offline_knowledge_hash",
+                         "state_id_context","offline_knowledge_hash",
                          "pin_knowledge","device_attestation"])
         self.assertIn("knowledge_secret", ev["families"])
     def test_login_3_chosen_from_the_21_vars_224_sets(self):

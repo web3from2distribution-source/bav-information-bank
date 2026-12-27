@@ -56,7 +56,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <circle class="track" cx="160" cy="160" r="128"/><circle class="dot sel" cx="160.0" cy="32.0" r="13"><title>1. Passkey / WebAuthn — Device, weight 30, proven</title></circle><text class="num" x="160.0" y="35.5">1</text>
 <circle class="dot sel" cx="197.7" cy="37.7" r="13"><title>2. Hardware security key — Device, weight 30, proven</title></circle><text class="num" x="197.7" y="41.2">2</text>
 <circle class="dot sel" cx="232.1" cy="54.2" r="13"><title>3. NFC secure-element tag — Device, weight 25, proven</title></circle><text class="num" x="232.1" y="57.7">3</text>
-<circle class="dot sel" cx="260.1" cy="80.2" r="13"><title>4. Guardian approval — Context, weight 25, proven pattern</title></circle><text class="num" x="260.1" y="83.7">4</text>
+<circle class="dot sel" cx="260.1" cy="80.2" r="13"><title>4. State ID context — Context, weight 25, proven pattern</title></circle><text class="num" x="260.1" y="83.7">4</text>
 <circle class="dot sel" cx="279.2" cy="113.2" r="13"><title>5. Face unlock attestation — Body, weight 20, proven · local unlock</title></circle><text class="num" x="279.2" y="116.7">5</text>
 <circle class="dot sel" cx="287.6" cy="150.4" r="13"><title>6. Fingerprint attestation — Body, weight 20, proven · local unlock</title></circle><text class="num" x="287.6" y="153.9">6</text>
 <circle class="dot sel" cx="284.8" cy="188.5" r="13"><title>7. Phone hardware attestation — Device, weight 20, proven</title></circle><text class="num" x="284.8" y="192.0">7</text>
@@ -111,7 +111,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <table><thead><tr><th>#</th><th>Variable</th><th>Family</th><th>Weight</th><th>Proof tier</th></tr></thead><tbody><tr><td>1</td><td>Passkey / WebAuthn</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>30</td><td>proven</td></tr>
 <tr><td>2</td><td>Hardware security key</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>30</td><td>proven</td></tr>
 <tr><td>3</td><td>NFC secure-element tag</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>25</td><td>proven</td></tr>
-<tr><td>4</td><td>Guardian approval</td><td><span class="mark ctx" aria-hidden="true">▲</span> Context</td><td>25</td><td>proven pattern</td></tr>
+<tr><td>4</td><td>State ID context</td><td><span class="mark ctx" aria-hidden="true">▲</span> Context</td><td>25</td><td>proven pattern</td></tr>
 <tr><td>5</td><td>Face unlock attestation</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>20</td><td>proven · local unlock</td></tr>
 <tr><td>6</td><td>Fingerprint attestation</td><td><span class="mark body" aria-hidden="true">●</span> Body</td><td>20</td><td>proven · local unlock</td></tr>
 <tr><td>7</td><td>Phone hardware attestation</td><td><span class="mark device" aria-hidden="true">◆</span> Device</td><td>20</td><td>proven</td></tr>
@@ -140,3 +140,5 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem;text-
 <input type=file id=up><button onclick="sim()">Simulate unsigned</button><span id=st></span>
 <p>Sharing only by bounded permit (recipient, expiry, max downloads, revocable). Send/receive custody yes; no exchange path; no NFT-use transfer. Signature only at final submission.</p></section>
 <script>function sim(){st.textContent=JSON.stringify({unsigned:true,local:true,signatureExposed:false,file:up.files[0]?.name,chunks:up.files[0]?Math.ceil(up.files[0].size/262144):0})}</script>
+<section id="rulings-58-60"><h2>58C-60A</h2><p>Cross-generation reuse allowed, no reuse block; replay risk plain. Hedama later separated button, no launch-core code. State ID Context replaces guardian; roster21 Body8 Device7 Knowledge2 Context4; raw ID/video never on-chain.</p><button disabled>Hedama (later)</button></section>
+<p>61A enrollment minimum 10: at least 3 Body, 2 Device, 2 Context.</p>
