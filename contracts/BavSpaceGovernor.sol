@@ -39,7 +39,8 @@ contract BavSpaceGovernor {
 
     function annualCharge(uint256 bytesStored) public pure returns (uint256) {
         if (bytesStored == 0) return 0;
-        uint256 billableMb = (bytesStored + BYTES_PER_MB - 1) / BYTES_PER_MB; // Triage: ceil-to-MB is the exact pricing rule. slither-disable-next-line divide-before-multiply
+        uint256 billableMb = (bytesStored + BYTES_PER_MB - 1) / BYTES_PER_MB; // Triage: ceil-to-MB is the exact pricing rule. documented in docs/SLITHER_TRIAGE.md
+        // slither-disable-next-line divide-before-multiply
         uint256 due = billableMb * PRICE_MICRO_USD_PER_MB_YEAR;
         return due < MINIMUM_ANNUAL_MICRO_USD
             ? MINIMUM_ANNUAL_MICRO_USD
