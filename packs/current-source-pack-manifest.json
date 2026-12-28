@@ -50,6 +50,10 @@
       "sha256": "8a46dc8e35b11f2b563fe19bf0516a5da6279cbbee4fe3e8f746266afd38622d"
     },
     {
+      "path": "docs/AUDIT-LEGAL-PREP.md",
+      "sha256": "fb45edd3050f68593079ea025d172f94178915ddb5b1f914a98b424f0af9c155"
+    },
+    {
       "path": "docs/DEBIT-PAYMENTS.md",
       "sha256": "8eafa379cd1512716801743ba214ef64f7378659eeb7b9bf71c7d9a492be9261"
     },
