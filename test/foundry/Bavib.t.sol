@@ -29,7 +29,7 @@ contract BavibTest {
         vm.prank(user); usdc.approve(address(gov), 50_000);
         vm.prank(user); gov.deposit(50_000);
         eq(usdc.balanceOf(treasury), 50_000, "treasury");
-        (uint256 credit,,) = gov.accounts(user);
+        (, uint256 credit,) = gov.accounts(user);
         eq(credit, 50_000, "credit");
     }
     function testLedgerDepositWithdraw() public {
