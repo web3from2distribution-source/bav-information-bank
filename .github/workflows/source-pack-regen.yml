@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Regenerate source pack
-        run: python3 tools/source_pack.py
+        run: python3 tools/source_pack.py --write
       - name: Verify pack and legal copy gate
         run: |
           python3 tools/source_pack.py --check
