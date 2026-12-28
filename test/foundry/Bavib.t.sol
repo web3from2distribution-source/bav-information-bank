@@ -22,9 +22,9 @@ contract BavibTest {
     function testGovernorQuoteAndDeposit() public {
         MockUsdc usdc = new MockUsdc();
         BavSpaceGovernor gov = new BavSpaceGovernor(address(usdc), treasury);
-        eq(gov.annualChargeMicroUsd(0), 0, "zero");
-        eq(gov.annualChargeMicroUsd(1), 10_000, "minimum");
-        eq(gov.annualChargeMicroUsd(1_000_000_000), 450_000, "1GB");
+        eq(gov.annualCharge(0), 0, "zero");
+        eq(gov.annualCharge(1), 10_000, "minimum");
+        eq(gov.annualCharge(1_000_000_000), 450_000, "1GB");
         usdc.mint(user, 100_000);
         vm.prank(user); usdc.approve(address(gov), 50_000);
         vm.prank(user); gov.deposit(50_000);
