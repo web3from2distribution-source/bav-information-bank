@@ -55,7 +55,7 @@
     },
     {
       "path": "docs/AUDIT-LEGAL-PREP.md",
-      "sha256": "5f22af21f4c1f60e9a542930e769e065498d493a36bd6f8ea35f9d8d6f5be608"
+      "sha256": "bbc8d20db50c80cdb4fc010a102af471d2fea18105bc92ee17caa05842b5a400"
     },
     {
       "path": "docs/DEBIT-PAYMENTS.md",
@@ -63,7 +63,7 @@
     },
     {
       "path": "docs/LEGAL-TERMS-PRIVACY.md",
-      "sha256": "4486c1f01fff6e6ffc7332e9e8130fbf678b3fd0d9cb8ae6b53884ce31bbd368"
+      "sha256": "8e3e53e3d536564e1064540582127a3279478e07e8ad6a2dfe31cf2ed73b2f14"
     },
     {
       "path": "docs/PAYMENTS.md",
@@ -167,7 +167,7 @@
     },
     {
       "path": "tests/test_legal_copy.py",
-      "sha256": "0fa1601259d56d81d2d9463f0903f9fefc1796f1b60f7d62260f74658b526c89"
+      "sha256": "f21322d18f8e6df689216bedce8600c6c968099f214f178adb93fe4d92dff20c"
     },
     {
       "path": "tests/test_rulings.py",
