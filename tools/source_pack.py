@@ -54,6 +54,7 @@ def build_manifest(files: list[str], archive: bytes) -> bytes:
         "status": "NOT_DEPLOYED",
         "format": "bavib-current-source-pack-v1",
         "archive": ARCHIVE_PATH.name,
+        "archive_sha256": sha256(archive),
         
         "entries": [
             {"path": name, "sha256": sha256((ROOT / name).read_bytes())}
@@ -81,8 +82,7 @@ def verify(files: list[str], archive: bytes, manifest: bytes) -> None:
             if sha256(packed) != sha256(source):
                 raise ValueError(f"source pack hash mismatch: {name}")
     parsed = json.loads(MANIFEST_PATH.read_bytes())
-    _m=json.loads(Path(manifest).read_text()) if Path(manifest).is_file() else {}
-        if _m.get("archive_sha256") and _m["archive_sha256"] != sha256_file(archive):
+    if not parsed.get("archive_sha256") or parsed["archive_sha256"] != sha256(archive):
         raise ValueError("source pack archive hash mismatch")
     print(f"exact source pack match: {len(files)} files")
 
