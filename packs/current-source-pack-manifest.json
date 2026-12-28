@@ -1,17 +1,26 @@
 {
   "archive": "current-source-pack.zip",
+  "archive_sha256": "9a6a2bf4e162874cd70f9dda96fed46e0ded6a1826539f1a36f408d6703e98bf",
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
-      "sha256": "2f01903cff4eb4e0f19754d5b7ab88aea24720b146ccdbdd37c59ab8e5c67f61"
+      "sha256": "3ddd6e49b374b0ae9a42ed989cd8345bb43c316034b282e8b4300aa39fd2e6e8"
+    },
+    {
+      "path": ".github/workflows/sa-checks.yml",
+      "sha256": "b9840dc1531dad4c4d9677165483f4819133a543a944ebcd633df0dd92a137b7"
     },
     {
       "path": ".github/workflows/slither.yml",
-      "sha256": "760288fb97190f1738074c929056ce7312b8644bfbce4e0f93e20ca806e66351"
+      "sha256": "3e8d0b264b423e74d5cf2f929dd75149b4ba271dc0c84d9943d6a6acf7c8966c"
     },
     {
       "path": ".github/workflows/source-pack-regen.yml",
-      "sha256": "5961085efeb30f469e71302be65b050ac0a4da9d0291fa772a53d66fbfb3ea6d"
+      "sha256": "cbee2265f27624cdefb58d6bd6bfa8b8955d2de9745ff68b8382db71087d951f"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b"
     },
     {
       "path": "DEPLOYED_TRUTH.json",
@@ -27,7 +36,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0ee2c875231504be63c20afe210bc2907da5901105c1d04962b1683bf99f0d86"
+      "sha256": "c04254f8fe73844fc58dd1217f26a81414c96bc2ae89f516d479f6a5e6aca294"
     },
     {
       "path": "blueprint-2026-12-21.md",
@@ -86,6 +95,14 @@
       "sha256": "1a3bfabe1d30df53709fcabd787472f1da1c36688ef2682adbceacf311ce99d1"
     },
     {
+      "path": "docs/SA_STATUS.md",
+      "sha256": "3e3092c319142e00c183d8dd2e1093b8a50b2e61d245efccd2728e9518be04b6"
+    },
+    {
+      "path": "docs/SELF_AUDIT.md",
+      "sha256": "5af8a23f8853189b7c230662e3ad7d1dc2b250c2b3b49f3a2fa18226eaf440ec"
+    },
+    {
       "path": "docs/SLITHER_TRIAGE.md",
       "sha256": "9e95cb3ae77fc0b77219bae9e710df98ee197ba4e684ad3441786e435bbf696c"
     },
@@ -99,7 +116,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "675dd830cbe9cc051c719eb3dc79c25e62f27697ca3e2192c2a03cb5e13bcd41"
+      "sha256": "19f0b7b2a6ea20b74b3c2964d19ace2db6b6023eaf26f9138e836c12498e12af"
     },
     {
       "path": "sim/sim.py",
@@ -150,6 +167,10 @@
       "sha256": "308e871971436d3d53e7b340854a8ff7565f3e6a938b0976ee73c09c3cac623c"
     },
     {
+      "path": "test/SAInvariant.t.sol",
+      "sha256": "c5ee191941111e16cac0a4ea1453b8976659074ceac55a2ee9e1f7cbfdb7321c"
+    },
+    {
       "path": "test/foundry/Bavib.t.sol",
       "sha256": "8bbed50dfd2b3f45e57b097638615e7ae7798c49f8473cf8540cffb0dea149f0"
     },
@@ -182,6 +203,10 @@
       "sha256": "b59abca9cdef1c9993660782ccb24eccbeac3da9b8bad1ef652cdcefc156003d"
     },
     {
+      "path": "tests/test_sa_checks.py",
+      "sha256": "721af39b06b670a638ae31f53dece4bab6f03dd441406120a48377a42757a10b"
+    },
+    {
       "path": "tools/fuzz_pricing.py",
       "sha256": "23260bdfce4d29b9a6aed0f09744d7ef51350c7535223e83611c950028338545"
     },
@@ -190,8 +215,16 @@
       "sha256": "8ba0e782d65cc1c08d1854da061c8a5977a4c1cff82843cad5c1e145089abf32"
     },
     {
+      "path": "tools/sa_checks.py",
+      "sha256": "f68bdd8c4088ab3415348de393845b3304a679fe131ff35c2fb781928b4f800a"
+    },
+    {
+      "path": "tools/sibling_pins.json",
+      "sha256": "d5dc9bbfaf84f7b4affce94b9b7d74f49e5bc7481dbf4858e7ac1370ed5a6004"
+    },
+    {
       "path": "tools/source_pack.py",
-      "sha256": "8f8465c328bf63c1ec300632094ddebd18c0397b760718a89a60cd53ce067b17"
+      "sha256": "47915644129d0d174aa3b45d10f7c0444796332605e4f47ae2977f7110c40c2b"
     }
   ],
   "format": "bavib-current-source-pack-v1",
