@@ -6,6 +6,10 @@
       "sha256": "014538377f8bb921b0fe519dd7f1b69c647fc437a3146de7246830707c7c435f"
     },
     {
+      "path": ".github/workflows/slither.yml",
+      "sha256": "760288fb97190f1738074c929056ce7312b8644bfbce4e0f93e20ca806e66351"
+    },
+    {
       "path": "DEPLOYED_TRUTH.json",
       "sha256": "ab14ee7094bf9e95c0eb2898f3e8bdef8f212d91c293ce35413b09874e919b63"
     },
@@ -27,15 +31,15 @@
     },
     {
       "path": "contracts/BavSpaceGovernor.sol",
-      "sha256": "e54d832186d8881dae051ee83e65410bd7ffdf3c11d10bb52dbcf2d1d4819e98"
+      "sha256": "d82d29483bb32ffa30cf6044b4386a01d694f91fb8eaf1cee21903aa9c3bff45"
     },
     {
       "path": "contracts/BavibDebitLedger.sol",
-      "sha256": "417cba161750fe939c4ac4e1e098878d8710ab9af81626635b520d62653f4fcd"
+      "sha256": "5c041dd3199ddcbb4f6696a2f405c8e9b69d94af46a27c34d9c0b6f719c693bd"
     },
     {
       "path": "contracts/BavibRecoveryRegistry.sol",
-      "sha256": "56635928a6ee00ab7fc3e04a5d72d3f765c89a732928e1a9a5faa743bf45ce92"
+      "sha256": "d582bcb7b12fd31656642e128e2c285a32afc7fa31449da418e11ab7c7654a89"
     },
     {
       "path": "docs/21-INPUTS.md",
@@ -70,8 +74,16 @@
       "sha256": "1a3bfabe1d30df53709fcabd787472f1da1c36688ef2682adbceacf311ce99d1"
     },
     {
+      "path": "docs/SLITHER_TRIAGE.md",
+      "sha256": "9e95cb3ae77fc0b77219bae9e710df98ee197ba4e684ad3441786e435bbf696c"
+    },
+    {
       "path": "docs/THEORY-LIST.md",
       "sha256": "17e5385744b7c19c500cd497a447ce15578b53bc672e6df24b2af1402f4e952a"
+    },
+    {
+      "path": "foundry.toml",
+      "sha256": "40156ed8b08573bb77330105ddd056a0908d1287de43c7d6ba83ca48e0780a56"
     },
     {
       "path": "index.html",
@@ -124,6 +136,10 @@
     {
       "path": "src/bavib/rulings.py",
       "sha256": "308e871971436d3d53e7b340854a8ff7565f3e6a938b0976ee73c09c3cac623c"
+    },
+    {
+      "path": "test/foundry/Bavib.t.sol",
+      "sha256": "8bbed50dfd2b3f45e57b097638615e7ae7798c49f8473cf8540cffb0dea149f0"
     },
     {
       "path": "tests/test_bavib.py",

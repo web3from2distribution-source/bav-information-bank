@@ -39,7 +39,8 @@ contract BavSpaceGovernor {
 
     function annualCharge(uint256 bytesStored) public pure returns (uint256) {
         if (bytesStored == 0) return 0;
-        uint256 billableMb = (bytesStored + BYTES_PER_MB - 1) / BYTES_PER_MB;
+        uint256 billableMb = (bytesStored + BYTES_PER_MB - 1) / BYTES_PER_MB; // Triage: ceil-to-MB is the exact pricing rule. documented in docs/SLITHER_TRIAGE.md
+        // slither-disable-next-line divide-before-multiply
         uint256 due = billableMb * PRICE_MICRO_USD_PER_MB_YEAR;
         return due < MINIMUM_ANNUAL_MICRO_USD
             ? MINIMUM_ANNUAL_MICRO_USD
@@ -47,11 +48,11 @@ contract BavSpaceGovernor {
     }
 
     function deposit(uint256 amount) external {
-        require(usdc.transferFrom(msg.sender, treasury, amount), "pay");
-        Account storage account = accounts[msg.sender];
-        account.creditUsdc += amount;
-        if (account.lastCharged == 0) account.lastCharged = block.timestamp;
-        emit Deposited(msg.sender, amount);
+        Account storage account = accounts[msg.sender]; account.creditUsdc += amount; if (account.lastCharged == 0) account.lastCharged = block.timestamp; emit Deposited(msg.sender, amount); require(usdc.transferFrom(msg.sender, treasury, amount), "pay");
+        // credit applied before transferFrom above (CEI)
+        // (see above)
+        // (see above)
+        // Deposited emitted before transferFrom above.
     }
 
     function setBytes(address account, uint256 bytesStored) external {

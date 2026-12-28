@@ -108,7 +108,7 @@ contract BavibRecoveryRegistry {
         if (proposals[proposalId].pending) revert NoPending();
         if (proposals[proposalId].presentedHash != bytes32(0)) revert NoPending(); // no id reuse
         if (slotIdHashes.length < MIN_PRESENTED || slotIdHashes.length > TOTAL_SLOTS) revert CountNotMet();
-        uint16 total; bool hw; bool live; uint8 famMask;
+        uint16 total = 0; bool hw = false; bool live = false; uint8 famMask = 0;
         for (uint i = 0; i < slotIdHashes.length; i++) {
             for (uint j = i + 1; j < slotIdHashes.length; j++)
                 if (slotIdHashes[i] == slotIdHashes[j]) revert DuplicateSlot();
@@ -118,7 +118,7 @@ contract BavibRecoveryRegistry {
             if (e.isHardware) hw = true;
             if (e.isLiveness) live = true;
         }
-        uint8 fams; uint8 m = famMask;
+        uint8 fams = 0; uint8 m = famMask;
         while (m != 0) { fams += m & 1; m >>= 1; }
         // Plain any-7 gate: total/fams/hw/live are advisory scoring only.
         emit RecoveryAdvisory(proposalId, total, advisoryThresholdWeight, fams, hw, live);
