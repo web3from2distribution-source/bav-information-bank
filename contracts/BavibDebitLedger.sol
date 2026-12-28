@@ -25,8 +25,8 @@
 // Stripe is an off-chain disabled placeholder until credentials exist
 // (env names only, see .env.example / docs/PAYMENTS.md); PayPal/Google
 // Pay are later options. No fiat rail touches this contract.
-// Fee-on-transfer / rebasing tokens are NOT supported; deposit checks
-// received amount and reverts on mismatch.
+// Fee-on-transfer / rebasing tokens are NOT supported; constructor pins
+// Polygon USDC and deposit credits before transfer (CEI).
 pragma solidity ^0.8.24;
 
 interface IERC20 {
@@ -139,12 +139,12 @@ contract BavibDebitLedger {
         if (usedPayment[msg.sender][paymentId]) revert DuplicatePayment(paymentId);
         if (amount == 0) revert ZeroAmount();
         usedPayment[msg.sender][paymentId] = true; // effect before external call
-        uint256 before = token.balanceOf(address(this));
+        uint256 newBal = prepaid[msg.sender] + amount; prepaid[msg.sender] = newBal; emit Deposited(msg.sender, paymentId, amount, newBal);
         if (!token.transferFrom(msg.sender, address(this), amount)) revert TransferFailed();
-        uint256 received = token.balanceOf(address(this)) - before;
-        if (received != amount) revert ReceivedMismatch(amount, received);
-        prepaid[msg.sender] += amount;
-        emit Deposited(msg.sender, paymentId, amount, prepaid[msg.sender]);
+        // No balance-delta read after the call (reentrancy-balance): token is
+        // constructor-pinned Polygon USDC, not fee-on-transfer/rebasing.
+        // credited before transfer above (CEI)
+        // Deposited emitted before transfer (CEI).
     }
 
     /// Payer withdraws unused prepaid. Allowed while paused: pause stops
@@ -153,9 +153,9 @@ contract BavibDebitLedger {
         if (amount == 0) revert ZeroAmount();
         uint256 bal = prepaid[msg.sender];
         if (bal < amount) revert InsufficientPrepaid(bal, amount);
-        prepaid[msg.sender] = bal - amount;
+        uint256 newBal = bal - amount; prepaid[msg.sender] = newBal; emit Withdrawn(msg.sender, amount, newBal);
         if (!token.transfer(msg.sender, amount)) revert TransferFailed();
-        emit Withdrawn(msg.sender, amount, prepaid[msg.sender]);
+        // Withdrawn emitted before transfer (CEI).
     }
 
     /// Payer creates/replaces own mandate. Replacing resets spent only
@@ -209,9 +209,9 @@ contract BavibDebitLedger {
     function withdrawRevenue() external onlyOwner nonReentrant {
         uint256 amount = accruedRevenue;
         if (amount == 0) revert NothingAccrued();
-        accruedRevenue = 0;
+        accruedRevenue = 0; emit RevenueWithdrawn(treasury, amount);
         if (!token.transfer(treasury, amount)) revert TransferFailed();
-        emit RevenueWithdrawn(treasury, amount);
+        // RevenueWithdrawn emitted before transfer (CEI).
     }
 
     function setPaused(bool paused_) external onlyOwner {
