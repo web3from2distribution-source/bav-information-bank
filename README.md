@@ -70,7 +70,7 @@ FedNow/stablecoin research, returns/chargebacks, KYC/PCI boundaries:
 
 ## Exact claims and limits — read first
 
-- **No absolute claim.** This is NOT "designed recoverable, unaudited", NOT designed PQ-safe, unaudited,
+- **Exact claim.** Designed PQ-safe/recoverable, unaudited, NOT_DEPLOYED. Design intent only, not proven/guaranteed, not audited.
   NOT audited, NOT production-ready. Safer claim: designed so no single loss
   — device, tag, trait, provider — is intended to be final, with each loss
   mode to be tested.
