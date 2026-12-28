@@ -1,0 +1,30 @@
+name: source-pack-regen
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regenerate source pack
+        run: python3 tools/source_pack.py --write
+      - name: Verify pack and legal copy gate
+        run: |
+          python3 tools/source_pack.py --check
+          python3 -m pip install -q pytest
+          python3 -m pytest tests/test_legal_copy.py -q
+      - name: Commit regenerated pack
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add packs
+          git diff --cached --quiet || git commit -m 'chore: regenerate source pack'
+          git push
