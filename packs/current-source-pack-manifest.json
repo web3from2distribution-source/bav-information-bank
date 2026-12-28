@@ -3,11 +3,15 @@
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
-      "sha256": "014538377f8bb921b0fe519dd7f1b69c647fc437a3146de7246830707c7c435f"
+      "sha256": "2f01903cff4eb4e0f19754d5b7ab88aea24720b146ccdbdd37c59ab8e5c67f61"
     },
     {
       "path": ".github/workflows/slither.yml",
       "sha256": "760288fb97190f1738074c929056ce7312b8644bfbce4e0f93e20ca806e66351"
+    },
+    {
+      "path": ".github/workflows/source-pack-regen.yml",
+      "sha256": "5961085efeb30f469e71302be65b050ac0a4da9d0291fa772a53d66fbfb3ea6d"
     },
     {
       "path": "DEPLOYED_TRUTH.json",
@@ -51,11 +55,15 @@
     },
     {
       "path": "docs/AUDIT-LEGAL-PREP.md",
-      "sha256": "fb45edd3050f68593079ea025d172f94178915ddb5b1f914a98b424f0af9c155"
+      "sha256": "5f22af21f4c1f60e9a542930e769e065498d493a36bd6f8ea35f9d8d6f5be608"
     },
     {
       "path": "docs/DEBIT-PAYMENTS.md",
       "sha256": "8eafa379cd1512716801743ba214ef64f7378659eeb7b9bf71c7d9a492be9261"
+    },
+    {
+      "path": "docs/LEGAL-TERMS-PRIVACY.md",
+      "sha256": "4486c1f01fff6e6ffc7332e9e8130fbf678b3fd0d9cb8ae6b53884ce31bbd368"
     },
     {
       "path": "docs/PAYMENTS.md",
@@ -156,6 +164,10 @@
     {
       "path": "tests/test_contract_sources.py",
       "sha256": "2d465c48ca928b6ee3f5f82655d841d27ae3b5f6c35273787475fcc548ed2964"
+    },
+    {
+      "path": "tests/test_legal_copy.py",
+      "sha256": "0fa1601259d56d81d2d9463f0903f9fefc1796f1b60f7d62260f74658b526c89"
     },
     {
       "path": "tests/test_rulings.py",
