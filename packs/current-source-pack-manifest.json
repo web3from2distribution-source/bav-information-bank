@@ -1,6 +1,6 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "9a6a2bf4e162874cd70f9dda96fed46e0ded6a1826539f1a36f408d6703e98bf",
+  "archive_sha256": "d7fec196603ae19b198a73dc7abaa18256aeda82a6d32710d0487b5950795e9c",
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
@@ -8,7 +8,7 @@
     },
     {
       "path": ".github/workflows/sa-checks.yml",
-      "sha256": "b9840dc1531dad4c4d9677165483f4819133a543a944ebcd633df0dd92a137b7"
+      "sha256": "c87fab2844f2428db752322efec89b90f544f26419262881a2fd18bbc013c08b"
     },
     {
       "path": ".github/workflows/slither.yml",
@@ -95,8 +95,12 @@
       "sha256": "1a3bfabe1d30df53709fcabd787472f1da1c36688ef2682adbceacf311ce99d1"
     },
     {
+      "path": "docs/SA6B_BIOMETRIC.md",
+      "sha256": "5dd78bfa6a233c85fffb607930e86fd7f1497a58bc06e76e33774c7bcf3ee6d3"
+    },
+    {
       "path": "docs/SA_STATUS.md",
-      "sha256": "3e3092c319142e00c183d8dd2e1093b8a50b2e61d245efccd2728e9518be04b6"
+      "sha256": "7302c8342d020be8bd5d4ecb01b66cf8cc48c78957f27d9aba3213dab6f00b17"
     },
     {
       "path": "docs/SELF_AUDIT.md",
@@ -207,6 +211,10 @@
       "sha256": "721af39b06b670a638ae31f53dece4bab6f03dd441406120a48377a42757a10b"
     },
     {
+      "path": "tests/test_webauthn_biometric.py",
+      "sha256": "8a53f1f47d94d47ed3572d7fa1292b0d672f0b2446e7c3acfdba54c8f7e9bf57"
+    },
+    {
       "path": "tools/fuzz_pricing.py",
       "sha256": "23260bdfce4d29b9a6aed0f09744d7ef51350c7535223e83611c950028338545"
     },
@@ -216,7 +224,7 @@
     },
     {
       "path": "tools/sa_checks.py",
-      "sha256": "f68bdd8c4088ab3415348de393845b3304a679fe131ff35c2fb781928b4f800a"
+      "sha256": "00f6738c58ca80aa26cfd25928130bf892294769a4ad9c5f7ed2d6766f5f9a11"
     },
     {
       "path": "tools/sibling_pins.json",
@@ -225,6 +233,14 @@
     {
       "path": "tools/source_pack.py",
       "sha256": "47915644129d0d174aa3b45d10f7c0444796332605e4f47ae2977f7110c40c2b"
+    },
+    {
+      "path": "tools/webauthn_biometric.js",
+      "sha256": "59d40f66d08234a66fe0dadcbd69977b2542e069a37d769fe51746425a4c388e"
+    },
+    {
+      "path": "tools/webauthn_biometric.py",
+      "sha256": "40b65aba7a619ddd4ff58912ca04bc2deb92468c8b00a22dc412727a01526cc9"
     }
   ],
   "format": "bavib-current-source-pack-v1",
