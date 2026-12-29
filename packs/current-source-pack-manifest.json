@@ -1,6 +1,6 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "d7fec196603ae19b198a73dc7abaa18256aeda82a6d32710d0487b5950795e9c",
+  "archive_sha256": "3c59f49389ac566dd3af64ab2077264852f7b6957a837d11607da919bf4086af",
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
@@ -213,6 +213,10 @@
     {
       "path": "tests/test_webauthn_biometric.py",
       "sha256": "8a53f1f47d94d47ed3572d7fa1292b0d672f0b2446e7c3acfdba54c8f7e9bf57"
+    },
+    {
+      "path": "tools/bv_biometrics.py",
+      "sha256": "d2a124b14a482bcbc90bc046054a8e4386b332292f8904439a85aaf2bcbc19d7"
     },
     {
       "path": "tools/fuzz_pricing.py",
