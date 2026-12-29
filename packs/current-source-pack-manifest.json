@@ -1,6 +1,6 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "eb9b0bd450b33747e636a8baa907330417e9ea7c9c9d193d9e916a08528022d1",
+  "archive_sha256": "5a3277c887082d36aa5b7eaef99aef9c8d7f0a6513d874a8222a007a71fdc4dd",
   "entries": [
     {
       "path": ".github/workflows/bv-biometrics.yml",
@@ -84,7 +84,7 @@
     },
     {
       "path": "docs/DV1-DV8-DEVICE-VERIFIERS.md",
-      "sha256": "ebc62029ed103a4cca4b9648b8a2f1388b3218f541481ba2ba92eb6b14959898"
+      "sha256": "92f6c9a1bf8948582aab40564478431bba826d8db3bf8593303f17f570baf2f1"
     },
     {
       "path": "docs/LEGAL-TERMS-PRIVACY.md",
