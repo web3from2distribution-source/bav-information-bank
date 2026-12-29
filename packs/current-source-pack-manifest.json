@@ -1,10 +1,14 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "f8692a814ce8cc5b734528f60ae901ed6ad2d5828e94965ce774b136ece2262c",
+  "archive_sha256": "18c2a89e79b61b7cc972001728f53a32b8bef2970e728771a608e808bb0d7d78",
   "entries": [
     {
       "path": ".github/workflows/bv-biometrics.yml",
       "sha256": "19b99de3c6366dd9ccdb078ce7dadaf22ec1327ac4fc4857ec46b6804ecd8d9d"
+    },
+    {
+      "path": ".github/workflows/cv-context.yml",
+      "sha256": "6d8a4d82b9e0601941532119d339ebc36d51f3e3570c90dfd4b7d60d6fa7b441"
     },
     {
       "path": ".github/workflows/dv-devices.yml",
@@ -77,6 +81,10 @@
     {
       "path": "docs/BV1_BV9.md",
       "sha256": "378a12f3240445284183c30a87953b0b767a8c0a300f44c9cc8e4bd0a4d2a0d2"
+    },
+    {
+      "path": "docs/CV1-CV4-CONTEXT-VERIFIERS.md",
+      "sha256": "796dcf6aebe130b08bfc6d1c99e2a74974f3768ad7d0542196fe4fa224bfbae2"
     },
     {
       "path": "docs/DEBIT-PAYMENTS.md",
@@ -211,6 +219,10 @@
       "sha256": "2d465c48ca928b6ee3f5f82655d841d27ae3b5f6c35273787475fcc548ed2964"
     },
     {
+      "path": "tests/test_cv_context.py",
+      "sha256": "376f9fc1066d61ab3fce3d2fbed3031ee8c6b756d0c7a991f75c3e398e7de7b0"
+    },
+    {
       "path": "tests/test_dv_devices.py",
       "sha256": "8722270b37d7035cc2da4e55fc5b2a349e83b70c80e9e95eb56dce185715984c"
     },
@@ -241,6 +253,10 @@
     {
       "path": "tools/bv_biometrics.py",
       "sha256": "d2a124b14a482bcbc90bc046054a8e4386b332292f8904439a85aaf2bcbc19d7"
+    },
+    {
+      "path": "tools/cv_context.py",
+      "sha256": "9a2a91966922cfea83daa4d6711f3b4260f2a192d2b70156c816b14effff1e3b"
     },
     {
       "path": "tools/dv_devices.py",
