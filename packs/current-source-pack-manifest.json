@@ -1,14 +1,14 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "5a3277c887082d36aa5b7eaef99aef9c8d7f0a6513d874a8222a007a71fdc4dd",
+  "archive_sha256": "f8692a814ce8cc5b734528f60ae901ed6ad2d5828e94965ce774b136ece2262c",
   "entries": [
     {
       "path": ".github/workflows/bv-biometrics.yml",
-      "sha256": "3f2f69516fb9f98ccca6ffb47e371bf0bcb335b8c02eb9daf838ebaff9208e4d"
+      "sha256": "19b99de3c6366dd9ccdb078ce7dadaf22ec1327ac4fc4857ec46b6804ecd8d9d"
     },
     {
       "path": ".github/workflows/dv-devices.yml",
-      "sha256": "a13dec40435a5516137ec7811f39259c100d4bb81696477db0c22ef676160d12"
+      "sha256": "1945cc99f7115cdef3f6a4901f3340a80485ed72eaeeb9d836590e06e1a1ed04"
     },
     {
       "path": ".github/workflows/proof.yml",
