@@ -1,6 +1,6 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "3c59f49389ac566dd3af64ab2077264852f7b6957a837d11607da919bf4086af",
+  "archive_sha256": "d91554d4507a47436adc6aa32f081dcb32a49cfac35026f3fa45da031e604b02",
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
@@ -181,6 +181,10 @@
     {
       "path": "tests/test_bavib.py",
       "sha256": "39bfa06b57dbbb8928866e0b8b84bebdf360b956edaca13e471d8cb1179441e9"
+    },
+    {
+      "path": "tests/test_bv_biometrics.py",
+      "sha256": "208944f767e84b7bed686221a0db6d334007917ffcbba787bb6af8836551c6e7"
     },
     {
       "path": "tests/test_content_ui.py",
