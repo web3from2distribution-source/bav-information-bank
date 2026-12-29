@@ -1,10 +1,14 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "e2c6e75612d82111ab55df1fe095dc6f2ca8306a87acef86ae796d39bb4dee94",
+  "archive_sha256": "eb9b0bd450b33747e636a8baa907330417e9ea7c9c9d193d9e916a08528022d1",
   "entries": [
     {
       "path": ".github/workflows/bv-biometrics.yml",
       "sha256": "3f2f69516fb9f98ccca6ffb47e371bf0bcb335b8c02eb9daf838ebaff9208e4d"
+    },
+    {
+      "path": ".github/workflows/dv-devices.yml",
+      "sha256": "a13dec40435a5516137ec7811f39259c100d4bb81696477db0c22ef676160d12"
     },
     {
       "path": ".github/workflows/proof.yml",
@@ -77,6 +81,10 @@
     {
       "path": "docs/DEBIT-PAYMENTS.md",
       "sha256": "8eafa379cd1512716801743ba214ef64f7378659eeb7b9bf71c7d9a492be9261"
+    },
+    {
+      "path": "docs/DV1-DV8-DEVICE-VERIFIERS.md",
+      "sha256": "ebc62029ed103a4cca4b9648b8a2f1388b3218f541481ba2ba92eb6b14959898"
     },
     {
       "path": "docs/LEGAL-TERMS-PRIVACY.md",
@@ -203,6 +211,10 @@
       "sha256": "2d465c48ca928b6ee3f5f82655d841d27ae3b5f6c35273787475fcc548ed2964"
     },
     {
+      "path": "tests/test_dv_devices.py",
+      "sha256": "8722270b37d7035cc2da4e55fc5b2a349e83b70c80e9e95eb56dce185715984c"
+    },
+    {
       "path": "tests/test_legal_copy.py",
       "sha256": "f21322d18f8e6df689216bedce8600c6c968099f214f178adb93fe4d92dff20c"
     },
@@ -229,6 +241,10 @@
     {
       "path": "tools/bv_biometrics.py",
       "sha256": "d2a124b14a482bcbc90bc046054a8e4386b332292f8904439a85aaf2bcbc19d7"
+    },
+    {
+      "path": "tools/dv_devices.py",
+      "sha256": "421eb3c7aa7e90b4c4e757e445c7a3e236664ed441b6230ab16094507e2f462c"
     },
     {
       "path": "tools/fuzz_pricing.py",
