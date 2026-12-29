@@ -1,7 +1,11 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "d7fec196603ae19b198a73dc7abaa18256aeda82a6d32710d0487b5950795e9c",
+  "archive_sha256": "e2c6e75612d82111ab55df1fe095dc6f2ca8306a87acef86ae796d39bb4dee94",
   "entries": [
+    {
+      "path": ".github/workflows/bv-biometrics.yml",
+      "sha256": "3f2f69516fb9f98ccca6ffb47e371bf0bcb335b8c02eb9daf838ebaff9208e4d"
+    },
     {
       "path": ".github/workflows/proof.yml",
       "sha256": "3ddd6e49b374b0ae9a42ed989cd8345bb43c316034b282e8b4300aa39fd2e6e8"
@@ -65,6 +69,10 @@
     {
       "path": "docs/AUDIT-LEGAL-PREP.md",
       "sha256": "bbc8d20db50c80cdb4fc010a102af471d2fea18105bc92ee17caa05842b5a400"
+    },
+    {
+      "path": "docs/BV1_BV9.md",
+      "sha256": "378a12f3240445284183c30a87953b0b767a8c0a300f44c9cc8e4bd0a4d2a0d2"
     },
     {
       "path": "docs/DEBIT-PAYMENTS.md",
@@ -183,6 +191,10 @@
       "sha256": "39bfa06b57dbbb8928866e0b8b84bebdf360b956edaca13e471d8cb1179441e9"
     },
     {
+      "path": "tests/test_bv_biometrics.py",
+      "sha256": "208944f767e84b7bed686221a0db6d334007917ffcbba787bb6af8836551c6e7"
+    },
+    {
       "path": "tests/test_content_ui.py",
       "sha256": "008557ac006c8424e11608a71ac733bf7bcdf8f48ec976ca03b7577b3fd745b7"
     },
@@ -213,6 +225,10 @@
     {
       "path": "tests/test_webauthn_biometric.py",
       "sha256": "8a53f1f47d94d47ed3572d7fa1292b0d672f0b2446e7c3acfdba54c8f7e9bf57"
+    },
+    {
+      "path": "tools/bv_biometrics.py",
+      "sha256": "d2a124b14a482bcbc90bc046054a8e4386b332292f8904439a85aaf2bcbc19d7"
     },
     {
       "path": "tools/fuzz_pricing.py",
