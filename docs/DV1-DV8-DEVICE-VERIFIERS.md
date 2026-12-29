@@ -1,6 +1,6 @@
 # DV1-DV8 Device Verifiers
 
-Designed PQ-safe/recoverable, unaudited, NOT_DEPLOYED. Original stdlib-only code in `tools/dv_devices.py`; no vendor SDK/name, raw identifier or signal, private material, or on-chain record is accepted. Off-chain only.
+Unaudited, NOT_DEPLOYED. Original stdlib-only code in `tools/dv_devices.py`; no vendor SDK/name, raw identifier or signal, private material, or on-chain record is accepted. Off-chain only.
 
 | Slot | Verifier | Gate |
 |---|---|---|
