@@ -1,6 +1,6 @@
 {
   "archive": "current-source-pack.zip",
-  "archive_sha256": "d91554d4507a47436adc6aa32f081dcb32a49cfac35026f3fa45da031e604b02",
+  "archive_sha256": "b3afd2d1f1b7b66d595f709ce56caf571c051ad17c432ac0c45b5d40671f544d",
   "entries": [
     {
       "path": ".github/workflows/proof.yml",
@@ -65,6 +65,10 @@
     {
       "path": "docs/AUDIT-LEGAL-PREP.md",
       "sha256": "bbc8d20db50c80cdb4fc010a102af471d2fea18105bc92ee17caa05842b5a400"
+    },
+    {
+      "path": "docs/BV1_BV9.md",
+      "sha256": "378a12f3240445284183c30a87953b0b767a8c0a300f44c9cc8e4bd0a4d2a0d2"
     },
     {
       "path": "docs/DEBIT-PAYMENTS.md",
